@@ -254,6 +254,35 @@ Based on RadeonRays Refit kernel.
 # Backends whose Atomix operations are relaxed override this with a device fence.
 @inline bvh_publish_fence() = nothing
 
+@inline function refit_node!(nodes, idx, n_prims, leaves)
+    @inbounds begin
+        node = nodes[idx]
+        aabb0 = node_aabb(leaves, nodes[node.child0], node.child0 < n_prims)
+        aabb1 = node_aabb(leaves, nodes[node.child1], node.child1 < n_prims)
+        nodes[idx] = BVHNode2(aabb0.p_min, aabb0.p_max, aabb1.p_min, aabb1.p_max,
+                              node.child0, node.child1, node.parent)
+        return node.parent
+    end
+end
+
+KA.@kernel function bvh_node_depths!(depths, nodes)
+    i = @index(Global, Linear)
+    depth = Int32(0)
+    @inbounds parent = nodes[i].parent
+    while parent != INVALID_NODE
+        depth += Int32(1)
+        @inbounds parent = nodes[parent].parent
+    end
+    @inbounds depths[i] = depth
+end
+
+KA.@kernel function refit_bvh_depth!(nodes, depths, level::Int32, n_prims::Int32, leaves)
+    i = @index(Global, Linear)
+    @inbounds if depths[i] == level
+        refit_node!(nodes, i, n_prims, leaves)
+    end
+end
+
 KA.@kernel function refit_aabbs_kernel!(
     nodes,
     update_flags,
@@ -280,28 +309,7 @@ KA.@kernel function refit_aabbs_kernel!(
         if new_value == UInt32(2)
             # Acquire: pair with the sibling's release before reading its node.
             bvh_publish_fence()
-            # Second thread arrived - compute AABB from both children
-            @inbounds begin
-                node = nodes[parent_idx]
-                child0 = node.child0
-                child1 = node.child1
-
-                is_child0_internal = child0 < n_prims
-                is_child1_internal = child1 < n_prims
-
-                aabb0 = node_aabb(leaves, nodes[child0], is_child0_internal)
-                aabb1 = node_aabb(leaves, nodes[child1], is_child1_internal)
-
-                # Update this node's AABBs
-                updated_node = BVHNode2(
-                    aabb0.p_min, aabb0.p_max,
-                    aabb1.p_min, aabb1.p_max,
-                    node.child0, node.child1, node.parent
-                )
-                nodes[parent_idx] = updated_node
-                # Move to parent
-                parent_idx = node.parent
-            end
+            parent_idx = refit_node!(nodes, parent_idx, n_prims, leaves)
         else
             # First thread - bail out
             break
