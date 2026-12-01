@@ -1466,6 +1466,19 @@ function lbvh_topology(backend, codes, n::Integer)
     return nodes
 end
 
+"""Whether a refit needs separate dispatches to publish boxes across workgroups."""
+refit_by_depth(backend) = false
+
+function refit_depths!(nodes, n, leaves, backend)
+    depths = KA.allocate(backend, Int32, n - 1)
+    bvh_node_depths!(backend)(depths, nodes; ndrange = n - 1)
+    deepest = AK.maximum(depths)
+    for level in deepest:-Int32(1):Int32(0)
+        refit_bvh_depth!(backend)(nodes, depths, level, Int32(n), leaves; ndrange = n - 1)
+    end
+    return nothing
+end
+
 """
 The interior boxes of the LBVH `nodes`, refit bottom-up from its `n` filled leaves,
 which hold `leaves`; returns the root's box.
@@ -1474,8 +1487,12 @@ function refit_lbvh!(nodes, n::Integer, leaves, backend)
     # The leaf writes must be visible before the cross-workgroup atomic refit.
     KA.synchronize(backend)
     if n > 1
-        update_flags = KA.zeros(backend, UInt32, n - 1)
-        refit_aabbs_kernel!(backend)(nodes, update_flags, Int32(n), leaves, ndrange=n)
+        if refit_by_depth(backend)
+            refit_depths!(nodes, n, leaves, backend)
+        else
+            update_flags = KA.zeros(backend, UInt32, n - 1)
+            refit_aabbs_kernel!(backend)(nodes, update_flags, Int32(n), leaves, ndrange=n)
+        end
         KA.synchronize(backend)
     end
     root = Array(nodes[1:1])[1]
@@ -1525,7 +1542,7 @@ function build_blas(
     # Infer backend from input array type
     backend = KA.get_backend(primitives)
 
-    scene_aabb = mapreduce(world_bound, ∪, primitives, init=Bounds3())
+    scene_aabb = AK.mapreduce(world_bound, ∪, primitives; init=Bounds3(), neutral=Bounds3())
     morton_codes = KA.allocate(backend, UInt32, n)
     calculate_morton_codes_kernel!(backend)(morton_codes, primitives, scene_aabb.p_min, morton_extent(scene_aabb), ndrange=n)
     perm, morton_codes = sort_morton(morton_codes, backend)
