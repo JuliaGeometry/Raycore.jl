@@ -312,8 +312,18 @@ end
 
 Base.show(io::IO, set::MultiTypeSet) = print(io, "MultiTypeSet(", length(set.data_order), " types, ", length(set), " elements)")
 
-function MultiTypeSet(backend)
-    return MultiTypeSet(
+"""
+    MultiTypeSet(backend; data = (), textures = ())
+
+An empty set on `backend`. `data` are item types and `textures` are kinds of texture, as
+`(element type, dimensions)` pairs, that the set has slots for from the start, empty and in this
+order. So the set's type is the same whatever it comes to hold of these, and the slot a texture of
+one of these kinds lands in does not depend on what was stored before: a kernel compiled for one
+scene's set runs another's. An item or a texture of any other type still gets a slot of its own
+when the first one is stored.
+"""
+function MultiTypeSet(backend; data = (), textures = ())
+    set = MultiTypeSet(
         backend,
         Dict{DataType, Any}(),
         DataType[],
@@ -323,6 +333,46 @@ function MultiTypeSet(backend)
         StaticMultiTypeSet(),
         0,
     )
+    foreach(T -> data_slot!(set, T), data)
+    foreach(((T, N),) -> texture_slot!(set, T, N), textures)
+    return set
+end
+
+"""
+    data_slot!(set, T) -> Int
+
+The slot of `set` that items of type `T` are stored in, made, empty, if there is none yet.
+"""
+function data_slot!(set::MultiTypeSet, ::Type{T}) where T
+    slot = findfirst(==(T), set.data_order)
+    slot === nothing || return slot
+    set.data_vectors[T] = T[]
+    push!(set.data_order, T)
+    # (on `KA.CPU()` the slot is the host vector itself, as `push!` expects)
+    new_slot = Adapt.adapt(set.backend, set.data_vectors[T])
+    set.static = StaticMultiTypeSet((set.static.data..., new_slot), set.static.textures)
+    set.layout += 1
+    return length(set.data_order)
+end
+
+"""
+    texture_slot!(set, T, N) -> Int
+
+The slot of `set` that textures of element type `T` and `N` dimensions are stored in, made,
+empty, if there is none yet.
+"""
+function texture_slot!(set::MultiTypeSet, ::Type{T}, N::Int) where T
+    # An empty array on the backend: what it is adapted to names the slot, and its device form
+    # is the type of the slot's entries.
+    probe = Adapt.adapt(set.backend, Array{T, N}(undef, ntuple(_ -> 0, N)))
+    AT = typeof(probe)
+    slot = findfirst(==(AT), set.texture_order)
+    slot === nothing || return slot
+    P = typeof(get_isbits_ptr(set.backend, probe))
+    push!(set.texture_order, AT)
+    set.static = StaticMultiTypeSet(set.static.data, (set.static.textures..., Adapt.adapt(set.backend, P[])))
+    set.layout += 1
+    return length(set.texture_order)
 end
 
 n_slots(dhv::MultiTypeSet) = length(dhv.data_order)
