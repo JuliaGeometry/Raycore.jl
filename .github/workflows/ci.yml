@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - master
+      - sd/webgpu
     tags: '*'
   pull_request:
 
