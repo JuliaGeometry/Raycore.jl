@@ -96,4 +96,20 @@ end
     # and it agrees with itself.
     @test a == ref_nodes
     @test a == b
+
+    # Verify the separate-dispatch refit used by devices without a cross-workgroup
+    # handoff. Clear the internal boxes so the test exercises the writes at each depth.
+    empty_box = Point3f(0)
+    nodes = copy(a)
+    for i in 1:(n - 1)
+        node = nodes[i]
+        nodes[i] = Raycore.BVHNode2(empty_box, empty_box, empty_box, empty_box,
+                                    node.child0, node.child1, node.parent)
+    end
+    dev_nodes = KA.allocate(backend, eltype(nodes), length(nodes))
+    copyto!(dev_nodes, nodes)
+    KA.synchronize(backend)
+    Raycore.refit_depths!(dev_nodes, n, Raycore.TriangleLeaves(), backend)
+    KA.synchronize(backend)
+    @test Array(dev_nodes) == ref_nodes
 end

@@ -17,8 +17,8 @@ Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 # does not follow a dependency's [sources], so its own unregistered dependencies
 # are named here too.
 Lava = {url = "https://github.com/SimonDanisch/Lava.jl", rev = "main"}
-Mantle = {url = "https://github.com/SimonDanisch/Mantle.jl", rev = "sd/lava-refactor"}
-Metal = {url = "https://github.com/SimonDanisch/Metal.jl", rev = "sd/lava-refactor"}
+Mantle = {url = "https://github.com/SimonDanisch/Mantle.jl", rev = "main"}
+Metal = {url = "https://github.com/JuliaGPU/Metal.jl", rev = "main"}
 
 [compat]
 Aqua = "0.8"
