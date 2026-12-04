@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>View Factors and More · Raycore</title><meta name="title" content="View Factors and More · Raycore"/><meta property="og:title" content="View Factors and More · Raycore"/><meta property="twitter:title" content="View Factors and More · Raycore"/><meta name="description" content="Documentation for Raycore."/><meta property="og:description" content="Documentation for Raycore."/><meta property="twitter:description" content="Documentation for Raycore."/><script data-outdated-warner src="assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="assets/documenter.js"></script><script src="search_index.js"></script><script src="siteinfo.js"></script><script src="../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="index.html">Raycore</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="index.html">Home</a></li><li><span class="tocitem">Examples</span><ul><li><a class="tocitem" href="bvh_hit_tests.html">BVH Hit Tests</a></li><li><a class="tocitem" href="raytracing_tutorial.html">Ray Tracing Tutorial</a></li><li><a class="tocitem" href="gpu_raytracing.html">GPU Ray Tracing Tutorial</a></li><li><a class="tocitem" href="hw_acceleration.html">Hardware RT Acceleration</a></li><li class="is-active"><a class="tocitem" href="viewfactors.html">View Factors and More</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Examples</a></li><li class="is-active"><a href="viewfactors.html">View Factors and More</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href="viewfactors.html">View Factors and More</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/JuliaGeometry/Raycore.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/JuliaGeometry/Raycore.jl/blob/master/docs/src/viewfactors.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="View-Factors-and-More"><a class="docs-heading-anchor" href="#View-Factors-and-More">View Factors and More</a><a id="View-Factors-and-More-1"></a><a class="docs-heading-anchor-permalink" href="#View-Factors-and-More" title="Permalink"></a></h1><div><div data-jscall-id="root" id="8dea4117-ca80-4747-98bf-77080a0313df" class="bonito-fragment"><div><script src="bonito/js/Bonito.bundled10261065847571217372.js" type="module"></script><style></style></div><div><script type="module">Bonito.init_session("8dea4117-ca80-4747-98bf-77080a0313df", Bonito.fetch_binary('bonito/bin/7ec36e5ffd0f41091f204674d4e305ba5cb607a5-12774907326133536992.bin'), "root", false);
+</script><div></div></div></div><div data-jscall-id="subsession-application-dom" id="4adc9e4e-71d1-49ae-ab7a-4f3d36550e75" class="bonito-fragment"><div><style>.style_2 {
+  width: 1.2em;
+}
+.style_3 {
+  width: 1.2em;
+  color: red;
+}
+.style_4 {
+  width: 10px;
+}
+.style_5 {
+  position: relative;
+}
+.style_6 {
+  justify-items: center;
+  align-content: center;
+  grid-template-rows: none;
+  align-items: center;
+  grid-template-areas: none;
+  width: 100%;
+  justify-content: center;
+  grid-template-columns: 1fr;
+  height: 100%;
+  grid-gap: 10px;
+  display: grid;
+}
+.style_7 {
+  width: 100%;
+}
+</style><style>@media (prefers-color-scheme: light) {
+  :root {
+    --ansi-bright-yellow: #ffff55;
+    --ansi-bright-red: #ff5555;
+    --ansi-bright-cyan: #55ffff;
+    --ansi-blue: #0451a5;
+    --ansi-bright-white: #ffffff;
+    --ansi-yellow: #949800;
+    --ansi-magenta: #bc05bc;
+    --ansi-bright-blue: #5555ff;
+    --ansi-bright-magenta: #ff55ff;
+    --ansi-bright-black: #686868;
+    --ansi-green: #00bc00;
+    --ansi-cyan: #0598bc;
+    --ansi-black: #000000;
+    --ansi-bright-green: #55ff55;
+    --ansi-red: #cd3131;
+    --ansi-white: #555555;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ansi-bright-yellow: #ffffa0;
+    --ansi-bright-red: #ff6b6b;
+    --ansi-bright-cyan: #8cffff;
+    --ansi-blue: #569cd6;
+    --ansi-bright-white: #ffffff;
+    --ansi-yellow: #dcdcaa;
+    --ansi-magenta: #c678dd;
+    --ansi-bright-blue: #7cc3ff;
+    --ansi-bright-magenta: #ff8cff;
+    --ansi-bright-black: #808080;
+    --ansi-green: #4ec9b0;
+    --ansi-cyan: #56b6c2;
+    --ansi-black: #000000;
+    --ansi-bright-green: #6bffb8;
+    --ansi-red: #f44747;
+    --ansi-white: #d4d4d4;
+  }
+}
+span.sgr1 {
+  font-weight: bolder;
+}
+span.sgr2 {
+  font-weight: lighter;
+}
+span.sgr3 {
+  font-style: italic;
+}
+span.sgr4 {
+  text-decoration: underline;
+}
+span.sgr7 {
+  background-color: var(--text-primary);
+  color: var(--bg-primary);
+}
+span.sgr8, span.sgr8 span, span span.sgr8 {
+  color: transparent;
+}
+span.sgr9 {
+  text-decoration: line-through;
+}
+span.sgr30 {
+  color: var(--ansi-black);
+}
+span.sgr31 {
+  color: var(--ansi-red);
+}
+span.sgr32 {
+  color: var(--ansi-green);
+}
+span.sgr33 {
+  color: var(--ansi-yellow);
+}
+span.sgr34 {
+  color: var(--ansi-blue);
+}
+span.sgr35 {
+  color: var(--ansi-magenta);
+}
+span.sgr36 {
+  color: var(--ansi-cyan);
+}
+span.sgr37 {
+  color: var(--ansi-white);
+}
+span.sgr40 {
+  background-color: var(--ansi-black);
+}
+span.sgr41 {
+  background-color: var(--ansi-red);
+}
+span.sgr42 {
+  background-color: var(--ansi-green);
+}
+span.sgr43 {
+  background-color: var(--ansi-yellow);
+}
+span.sgr44 {
+  background-color: var(--ansi-blue);
+}
+span.sgr45 {
+  background-color: var(--ansi-magenta);
+}
+span.sgr46 {
+  background-color: var(--ansi-cyan);
+}
+span.sgr47 {
+  background-color: var(--ansi-white);
+}
+span.sgr90 {
+  color: var(--ansi-bright-black);
+}
+span.sgr91 {
+  color: var(--ansi-bright-red);
+}
+span.sgr92 {
+  color: var(--ansi-bright-green);
+}
+span.sgr93 {
+  color: var(--ansi-bright-yellow);
+}
+span.sgr94 {
+  color: var(--ansi-bright-blue);
+}
+span.sgr95 {
+  color: var(--ansi-bright-magenta);
+}
+span.sgr96 {
+  color: var(--ansi-bright-cyan);
+}
+span.sgr97 {
+  color: var(--ansi-bright-white);
+}
+span.sgr100 {
+  background-color: var(--ansi-bright-black);
+}
+span.sgr101 {
+  background-color: var(--ansi-bright-red);
+}
+span.sgr102 {
+  background-color: var(--ansi-bright-green);
+}
+span.sgr103 {
+  background-color: var(--ansi-bright-yellow);
+}
+span.sgr104 {
+  background-color: var(--ansi-bright-blue);
+}
+span.sgr105 {
+  background-color: var(--ansi-bright-magenta);
+}
+span.sgr106 {
+  background-color: var(--ansi-bright-cyan);
+}
+span.sgr107 {
+  background-color: var(--ansi-bright-white);
+}
+.logging-widget {
+  white-space: pre-wrap;
+}
+</style></div><div><script type="module">Bonito.init_session("4adc9e4e-71d1-49ae-ab7a-4f3d36550e75", Bonito.fetch_binary('bonito/bin/022f9df1c7f3740cd297b046cf5384852d95fab2-14650028269370941577.bin'), "sub", false);
+</script><div data-jscall-id="1"><div data-jscall-id="3"><div data-jscall-id="subsession-application-dom" id="cc99d71a-792d-402d-8b48-7d3c7c98ab79" class="bonito-fragment"><div data-jscall-id="4"><style data-jscall-id="5"></style><style data-jscall-id="6">:root {
+  --font-size-lg: 1rem;
+  --spacing-xs: 0.25rem;
+  --z-behind: -1;
+  --shadow-soft: 0 0 var(--spacing-xs) 0 var(--shadow-color-soft);
+  --spacing-lg: 1rem;
+  --spacing-xxs: 0.125rem;
+  --z-menu: 1001;
+  --border-radius-small: 0.1875rem;
+  --width-sm: 1.25rem;
+  --z-base: 1;
+  --font-size-sm: 0.8125rem;
+  --z-overlay: 50;
+  --width-md: 2.25rem;
+  --shadow-glow-animation: 0 0 var(--shadow-blur-md) 0 var(--glow-color);
+  --font-size-base: 0.875rem;
+  --max-height-medium: 60vh;
+  --text-font: 'Inter', 'Roboto', 'Arial', sans-serif;
+  --mono-font: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace;
+  --transition-fast: 0.1s ease-out;
+  --spacing-sm: 0.5rem;
+  --transition-slow: 0.2s ease-in;
+  --z-popup: 2000;
+  --editor-max-width: 95vw;
+  --shadow-inset: inset 1px 1px var(--shadow-blur-sm) 0 var(--shadow-color-inset);
+  --max-height-large: 80vh;
+  --shadow-glow: 0 0 var(--spacing-xs) 0 var(--accent-blue);
+  --spacing-md: 0.75rem;
+  --spacing-xl: 1.25rem;
+  --font-size-xs: 0.75rem;
+  --z-popup-close: 2001;
+  --shadow-focus: 0 0 0 var(--spacing-xss) var(--shadow-color-soft);
+  --z-dropdown: 10;
+  --z-modal: 1000;
+  --shadow-blur-sm: 3px;
+  --shadow-button: 0 1px var(--shadow-blur-sm) 0 var(--shadow-color-button);
+  --shadow-blur-md: 10px;
+  --editor-min-width: 25rem;
+  --editor-width: 90ch;
+  --border-radius-large: 0.3125rem;
+  --width-xs: 1rem;
+  --width-lg: 3rem;
+  --z-sidebar: 100;
+}
+* {
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  box-sizing: border-box;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+html {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+body {
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  font-family: var(--text-font);
+}
+pre {
+  margin-block: var(--spacing-xs) 0px;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+}
+li p {
+  display: inline;
+}
+mjx-container[jax='CHTML'][display='true'] {
+  display: inline;
+}
+@media (prefers-color-scheme: light) {
+  .interactive-error-widget pre {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+  .bonitobook-dropdown {
+    background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%23666" d="M2 0L0 2h4zm0 5L0 3h4z"/></svg>');
+  }
+  :root {
+    --text-primary: #24292e;
+    --scrollbar-track: #f1f1f1;
+    --icon-hover-color: #333333;
+    --border-secondary: #ccc;
+    --shadow-color-inset: rgba(0, 0, 0, 0.2);
+    --bg-primary: #ffffff;
+    --glow-color: rgba(0, 150, 51, 0.8);
+    --border-primary: rgba(0, 0, 0, 0.1);
+    --accent-blue: #0366d6;
+    --text-secondary: #555555;
+    --menu-hover-bg: rgba(0, 0, 0, 0.05);
+    --icon-color: #666666;
+    --scrollbar-thumb: #c1c1c1;
+    --hover-bg: #ddd;
+    --shadow-color-button: rgba(0, 0, 0, 0.2);
+    --shadow-color-soft: rgba(0, 0, 51, 0.2);
+    --icon-hover-filter: brightness(0.7);
+    --icon-filter: none;
+    --scrollbar-thumb-hover: #a8a8a8;
+  }
+  .interactive-error-widget .collapsible-content > div > div {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+  .interactive-error-widget .collapsible-content > div > div:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .interactive-error-widget pre {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: #ffccd5;
+  }
+  .bonitobook-dropdown {
+    background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%23ccc" d="M2 0L0 2h4zm0 5L0 3h4z"/></svg>');
+  }
+  :root {
+    --text-primary: rgb(212, 212, 212);
+    --scrollbar-track: #2d2d2d;
+    --icon-hover-color: #ffffff;
+    --border-secondary: rgba(255, 255, 255, 0.1);
+    --shadow-color-inset: rgba(0, 0, 0, 0.5);
+    --bg-primary: #1e1e1e;
+    --glow-color: rgba(10, 155, 55, 0.5);
+    --border-primary: rgba(255, 255, 255, 0.1);
+    --accent-blue: #0366d6;
+    --text-secondary: rgb(212, 212, 212);
+    --menu-hover-bg: rgba(255, 255, 255, 0.05);
+    --icon-color: #cccccc;
+    --scrollbar-thumb: #555555;
+    --hover-bg: rgba(255, 255, 255, 0.1);
+    --shadow-color-button: rgba(255, 255, 255, 0.2);
+    --shadow-color-soft: rgba(255, 255, 255, 0.2);
+    --icon-hover-filter: invert(1) brightness(1.2);
+    --icon-filter: invert(1);
+    --scrollbar-thumb-hover: #777777;
+  }
+  img[src*='python-logo'], img[src*='julia-logo'] {
+    filter: brightness(1.3) contrast(1.1);
+  }
+  .interactive-error-widget .collapsible-content > div > div {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  .interactive-error-widget .collapsible-content > div > div:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+}
+@media print {
+  @page {
+    margin: 0.5in;
+    size: A4;
+  }
+  .book-wrapper, .book-document, .book-main-content, .book-content {
+    height: auto !important;
+    margin: 0 !important;
+    max-height: none !important;
+    flex: none !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+  @page :first {
+    margin-top: 0.3in;
+  }
+  .book-main-menu, .cell-logging, .sidebar-main-container, .sidebar-tabs, .sidebar-content-container, .book-bottom-panel, .new-cell-menu, .hover-buttons {
+    display: none !important;
+  }
+  * {
+    print-color-adjust: exact !important;
+    filter: none !important;
+    color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+}
+body.bonito-export-mode .hover-buttons, body.bonito-export-mode .cell-menu-proximity-area, body.bonito-export-mode .new-cell-menu {
+  display: none !important;
+}
+.quick-input-widget, .find-widget {
+  position: fixed !important;
+  top: 10px !important;
+}
+.monaco-list {
+  max-height: var(--max-height-medium);
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+.monaco-editor-div {
+  margin: 0;
+  padding: 0;
+  width: var(--editor-width);
+}
+.sidebar-widget-content .monaco-editor-div.hide-horizontal {
+  display: block !important;
+}
+.cell-editor-container {
+  position: relative;
+}
+.cell-menu-proximity-area {
+  height: 20px;
+  pointer-events: auto;
+  background-color: transparent;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  z-index: var(--z-behind);
+  top: -20px;
+}
+.cell-editor-container.editor-collapsed .cell-menu-proximity-area {
+  background-color: transparent;
+  position: absolute;
+  left: 0;
+  z-index: var(--z-base);
+  border-radius: 2px;
+  transition: all var(--transition-slow);
+  opacity: 0;
+  width: 100%;
+  border: none;
+  height: 6px;
+  pointer-events: auto;
+  top: 0;
+}
+.cell-editor-container.editor-collapsed .cell-menu-proximity-area:hover {
+  border-style: solid;
+  opacity: 1;
+  background-color: var(--hover-bg);
+  transform: scaleY(1.2);
+}
+.cell-editor {
+  box-shadow: var(--shadow-soft);
+  padding: var(--spacing-sm) 0px var(--spacing-sm) 0px;
+  position: relative;
+  width: fit-content;
+  border-radius: var(--border-radius-large);
+}
+.cell-editor.focused {
+  box-shadow: var(--shadow-glow);
+}
+.cell-logging {
+  max-width: var(--editor-width);
+  margin: 0;
+  max-height: 500px;
+  overflow-y: auto;
+  padding: 0;
+}
+.logging-widget {
+  white-space: pre-wrap;
+  height: 100%;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  overflow-y: auto;
+  line-height: 1.4;
+  padding: var(--spacing-sm);
+  width: 100%;
+  word-wrap: break-word;
+  font-family: var(--mono-font);
+}
+.logging-widget pre {
+  margin: 0;
+  word-wrap: break-word;
+  padding: 0;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.hover-buttons {
+  right: -10px;
+  opacity: 0.0;
+  pointer-events: auto;
+  position: absolute;
+  z-index: var(--z-overlay);
+  top: -23px;
+}
+.cell-output {
+  margin: var(--spacing-xs);
+  max-height: 1000px;
+  overflow-y: auto;
+  overflow-x: visible;
+  width: var(--editor-width);
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono-font);
+}
+.cell-output-markdown.cell-output {
+  max-height: none;
+  overflow-y: visible;
+  font-family: var(--text-font);
+}
+.hide-vertical {
+  display: none;
+}
+.show-vertical {
+  display: block;
+}
+.hide-horizontal {
+  height: 6px;
+  overflow: hidden;
+  position: relative;
+}
+.show-horizontal {
+  display: block;
+}
+.loading-cell {
+  animation: shadow-pulse 1.5s ease-in-out infinite;
+  box-shadow: var(--shadow-soft);
+}
+@keyframes shadow-pulse {
+  100% {
+    box-shadow: var(--shadow-soft);
+  }
+  50% {
+    box-shadow: var(--shadow-glow-animation);
+  }
+  0% {
+    box-shadow: var(--shadow-soft);
+  }
+}
+.small-language-icon {
+  right: 8px;
+  bottom: 4px;
+  opacity: 0.8;
+  filter: var(--icon-filter);
+  pointer-events: none;
+  position: absolute;
+  color: var(--icon-color);
+}
+.codicon {
+  -moz-osx-font-smoothing: grayscale;
+  -ms-user-select: none;
+  -webkit-user-select: none;
+  filter: var(--icon-filter);
+  text-rendering: auto;
+  user-select: none;
+  text-decoration: none;
+  flex-shrink: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-user-select: none;
+  text-align: center;
+  display: inline-block;
+  color: var(--icon-color);
+  text-transform: none;
+}
+.codicon svg {
+  fill: currentColor;
+  display: block;
+}
+.codicon:hover {
+  filter: var(--icon-hover-filter);
+  color: var(--icon-hover-color);
+}
+.small-button img:not([src*='python-logo']):not([src*='julia-logo']), .small-button svg {
+  filter: var(--icon-filter);
+}
+.small-button:hover img:not([src*='python-logo']):not([src*='julia-logo']), .small-button:hover svg {
+  filter: var(--icon-hover-filter);
+}
+.codicon svg, .small-language-icon svg, .codicon img {
+  filter: var(--icon-filter);
+}
+.markdown-body {
+  text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  font-size: 16px;
+  word-wrap: break-word;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  color: var(--text-primary);
+  font-family: var(--text-font);
+}
+.markdown-body .octicon {
+  fill: currentColor;
+  display: inline-block;
+  vertical-align: text-bottom;
+}
+.markdown-body .anchor {
+  line-height: 1;
+  padding-right: 4px;
+  float: left;
+  margin-left: -20px;
+}
+.markdown-body .anchor:focus {
+  outline: none;
+}
+.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6 {
+  margin-bottom: 0;
+  margin-top: 0;
+}
+.markdown-body h1 {
+  font-weight: 600;
+  font-size: 32px;
+}
+.markdown-body h2 {
+  font-weight: 600;
+  font-size: 24px;
+}
+.markdown-body h3 {
+  font-weight: 600;
+  font-size: 20px;
+}
+.markdown-body h4 {
+  font-weight: 600;
+  font-size: 16px;
+}
+.markdown-body h5 {
+  font-weight: 600;
+  font-size: 14px;
+}
+.markdown-body h6 {
+  font-weight: 600;
+  font-size: 12px;
+}
+.markdown-body a {
+  text-decoration: none;
+  color: var(--accent-blue);
+}
+.markdown-body a:hover {
+  text-decoration: underline;
+}
+.markdown-body strong {
+  font-weight: 600;
+}
+.markdown-body hr {
+  height: 0;
+  margin: var(--spacing-lg) 0;
+  overflow: hidden;
+  border-bottom: 1px solid #dfe2e5;
+  border: 0;
+  background: transparent;
+}
+.markdown-body table {
+  border-spacing: 0;
+  border-collapse: collapse;
+}
+.markdown-body td, .markdown-body th {
+  padding: 0;
+}
+.markdown-body blockquote {
+  border-left: .25em solid #dfe2e5;
+  padding: 0 1em;
+  color: #6a737d;
+}
+.markdown-body code, .markdown-body pre {
+  font-size: 12px;
+  font-family: SFMono-Regular,Consolas,Liberation Mono,Menlo,Courier,monospace;
+}
+.markdown-body pre {
+  margin-bottom: 0;
+  margin-top: 0;
+}
+.markdown-body img {
+  border-style: none;
+}
+.markdown-body input {
+  overflow: visible;
+  font: inherit;
+}
+.data-frame {
+  margin: 1rem 0;
+}
+.data-frame table {
+  font-size: 13px;
+  border-collapse: collapse;
+  font-family: var(--mono-font);
+}
+.data-frame th {
+  font-weight: 500;
+  padding: 8px 12px;
+  background-color: var(--hover-bg);
+  border-bottom: 1px solid var(--border-primary);
+  font-family: var(--mono-font);
+}
+.data-frame td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-primary);
+  font-family: var(--mono-font);
+}
+.data-frame .rowLabel {
+  text-align: right;
+  background-color: var(--hover-bg);
+  font-family: var(--mono-font);
+}
+.flex-row {
+  display: flex;
+  flex-direction: row;
+}
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+.center-content {
+  justify-content: center;
+  align-items: center;
+}
+.inline-block {
+  display: inline-block;
+}
+.fit-content {
+  width: fit-content;
+}
+.max-width-90ch {
+  max-width: 90ch;
+}
+.gap-10 {
+  gap: 10px;
+}
+.full-width {
+  width: 100%;
+}
+::-webkit-scrollbar {
+  height: 12px;
+  width: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+.small-menu-bar {
+  border-radius: var(--spacing-sm);
+  box-shadow: var(--shadow-soft);
+  gap: 4px;
+  padding: 6px;
+  display: flex;
+  border: 1px solid var(--border-primary);
+  z-index: var(--z-menu);
+  align-items: center;
+}
+.small-button.toggled {
+  box-shadow: var(--shadow-inset);
+  opacity: 0.5;
+  filter: grayscale(100%);
+  border: none;
+  color: var(--text-primary);
+}
+.small-button {
+  margin-right: var(--spacing-xs);
+  background-color: var(--bg-primary);
+  border-radius: var(--spacing-sm);
+  align-items: center;
+  box-shadow: var(--shadow-button);
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  transition: background-color var(--transition-slow);
+  border: none;
+  justify-content: center;
+  display: inline-flex;
+  color: var(--text-secondary);
+}
+.toggle-button.active {
+  box-shadow: var(--shadow-inset);
+  color: var(--text-primary);
+}
+.small-button:hover {
+  background-color: var(--hover-bg);
+}
+.small-button.inactive {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.small-button.inactive:hover {
+  background-color: inherit;
+}
+.file-tabs-container {
+  overflow-x: auto;
+  display: flex;
+  border-bottom: 1px solid var(--border-primary);
+  flex-shrink: 0;
+}
+.file-tab {
+  border-radius: 6px 6px 0 0;
+  transition: all var(--transition-slow);
+  margin-right: 2px;
+  cursor: pointer;
+  padding: 8px 4px;
+  display: flex;
+  border-bottom: 2px solid transparent;
+  user-select: none;
+  color: var(--text-secondary);
+  align-items: center;
+}
+.file-tab:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-primary);
+}
+.file-tab.active {
+  font-weight: 500;
+  border-bottom-color: var(--accent-blue);
+  color: var(--text-primary);
+}
+.file-tab-content {
+  gap: 6px;
+  display: flex;
+  align-items: center;
+}
+.file-tab-name {
+  max-width: 150px;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-sm);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.file-tab-close {
+  background-color: transparent;
+  border-radius: 50%;
+  align-items: center;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  transition: all var(--transition-slow);
+  width: var(--width-xs);
+  border: none;
+  justify-content: center;
+  height: var(--width-xs);
+  line-height: 1;
+  display: flex;
+  color: var(--text-secondary);
+}
+.file-tab-close:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-primary);
+}
+.file-tab-add {
+  background-color: transparent;
+  border-radius: 6px;
+  align-items: center;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 8px 12px;
+  transition: all var(--transition-slow);
+  border: none;
+  justify-content: center;
+  line-height: 1;
+  display: flex;
+  color: var(--text-secondary);
+}
+.file-tab-add:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-primary);
+}
+.file-editor {
+  height: calc(100vh - 20px);
+  margin: 0;
+  min-width: var(--editor-width);
+  padding: 0;
+  width: 100%;
+}
+.new-cell-menu {
+  justify-content: center;
+  height: 0.5rem;
+  padding-left: 0;
+  width: 100%;
+  display: flex;
+  position: relative;
+  align-items: center;
+}
+.new-cell-plus {
+  font-weight: 1000;
+  position: absolute;
+  left: -1rem;
+  align-items: center;
+  font-size: 1.2em;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  opacity: 0.3;
+  transform: translate(0, -50%);
+  justify-content: center;
+  display: flex;
+  top: 0;
+}
+.new-cell-menu:hover .new-cell-plus {
+  opacity: 1;
+}
+.new-cell-buttons {
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  opacity: 0;
+  display: flex;
+  padding: 4px 4px;
+  left: 0;
+  position: absolute;
+  z-index: var(--z-modal);
+  transform: translate(0, -50%);
+  top: 0;
+}
+.new-cell-menu:hover .new-cell-buttons {
+  opacity: 1;
+  visibility: visible;
+}
+.popup-overlay {
+  justify-content: center;
+  height: 100vh;
+  top: 0;
+  width: 100vw;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  left: 0;
+  position: fixed;
+  z-index: var(--z-popup);
+  align-items: center;
+}
+.popup-content {
+  background-color: var(--bg-primary);
+  overflow: auto;
+  position: relative;
+  border-radius: var(--border-radius-large);
+  box-shadow: var(--shadow-soft);
+  padding: 16px;
+  width: fit-content;
+  border: 1px solid var(--border-primary);
+  height: fit-content;
+  margin: 20px;
+  max-height: 90vh;
+  max-width: 90vw;
+  color: var(--text-primary);
+}
+.popup-close-button {
+  right: 4px;
+  position: absolute;
+  z-index: var(--z-popup-close);
+  border-radius: 50%;
+  align-items: center;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px;
+  background: none;
+  transition: all var(--transition-slow);
+  width: var(--width-sm);
+  border: none;
+  justify-content: center;
+  height: var(--width-sm);
+  line-height: 1;
+  display: flex;
+  color: var(--text-secondary);
+  top: 4px;
+}
+.popup-close-button:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-primary);
+}
+.book-main-menu {
+  width: 100%;
+  display: flex;
+  position: relative;
+  flex-direction: row;
+  justify-content: center;
+}
+.book-main-menu .file-tabs-container {
+  border-bottom: none;
+  justify-content: center;
+}
+.book-menu-container {
+  top: 0;
+  padding: var(--spacing-sm) 0;
+  background-color: var(--bg-primary);
+  display: flex;
+  position: sticky;
+  width: 100%;
+  z-index: var(--z-menu);
+  flex-direction: column;
+  align-items: center;
+}
+.book-content {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  flex-direction: row;
+}
+.book-cells {
+  width: fit-content;
+  padding-bottom: 200px;
+}
+.book-cells-area {
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: grid;
+  width: 100%;
+  -webkit-overflow-scrolling: touch;
+  place-items: center;
+}
+.book-main-content {
+  overflow: hidden;
+}
+.book-document {
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+}
+.book-wrapper {
+  height: 100vh;
+  overflow: hidden;
+}
+.book-bottom-panel {
+  right: 0;
+  bottom: 0;
+  position: fixed;
+  left: 0;
+  z-index: var(--z-modal);
+}
+.sidebar-main-container {
+  right: 0;
+  pointer-events: none;
+  display: flex;
+  position: fixed;
+  z-index: var(--z-sidebar);
+}
+.sidebar-main-container.vertical {
+  top: 50%;
+  height: fit-content;
+  transform: translateY(-50%);
+  max-height: 90vh;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+.sidebar-main-container.horizontal {
+  right: 0;
+  bottom: 0;
+  height: auto;
+  width: 100%;
+  display: flex;
+  position: relative;
+  left: 0;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+}
+.sidebar-content-container {
+  transition: width 0.3s ease, opacity 0.3s ease;
+  pointer-events: auto;
+  overflow: hidden;
+}
+.sidebar-content-container.vertical {
+  border-left: 1px solid var(--border-primary);
+  height: fit-content;
+  box-shadow: -var(--spacing-xs) 0 var(--spacing-sm) 0 var(--shadow-color-soft);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px 0 0 8px;
+}
+.sidebar-content-container.collapsed {
+  opacity: 0;
+  width: 0;
+  visibility: hidden;
+}
+.sidebar-content-container.expanded {
+  opacity: 1;
+  visibility: visible;
+}
+.sidebar-content-container.vertical.expanded {
+  width: var(--sidebar-width, 400px);
+}
+.sidebar-content-container.horizontal.expanded {
+  height: var(--sidebar-height, 300px);
+  opacity: 1;
+  visibility: visible;
+}
+.sidebar-content-container.horizontal {
+  border-top: 1px solid var(--border-primary);
+  transition: height 0.3s ease, opacity 0.3s ease;
+  opacity: 1;
+  overflow: hidden;
+  width: 100%;
+  visibility: visible;
+}
+.sidebar-content-container.horizontal.collapsed {
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.sidebar-tabs.horizontal {
+  border-top: 1px solid var(--border-primary);
+  height: auto;
+  padding: var(--spacing-xs);
+  background-color: var(--bg-primary);
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  justify-content: center;
+}
+.sidebar-tabs {
+  border-left: 1px solid var(--border-primary);
+  flex-direction: column;
+  border-radius: 0 8px 8px 0;
+  align-items: center;
+  width: 48px;
+  flex-shrink: 0;
+  height: fit-content;
+  padding-top: var(--spacing-sm);
+  gap: var(--spacing-xs);
+  pointer-events: auto;
+  display: flex;
+}
+.sidebar-tab {
+  position: relative;
+}
+.sidebar-tab.active::before {
+  top: 50%;
+  height: 18px;
+  content: '';
+  width: 3px;
+  background-color: var(--accent-blue);
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  border-radius: 0 3px 3px 0;
+}
+.sidebar-toggle-button {
+  background-color: transparent;
+  border-radius: var(--spacing-xs);
+  margin-bottom: var(--spacing-sm);
+  align-items: center;
+  cursor: pointer;
+  margin-top: auto;
+  transition: all var(--transition-slow);
+  width: var(--width-md);
+  border: none;
+  justify-content: center;
+  height: var(--width-md);
+  display: flex;
+  color: var(--icon-color);
+}
+.sidebar-toggle-button:hover {
+  background-color: var(--hover-bg);
+  color: var(--icon-hover-color);
+}
+.sidebar-toggle-button.hidden {
+  display: none;
+}
+.sidebar-content {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+  position: relative;
+  width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.sidebar-content-container.vertical .sidebar-content {
+  height: fit-content;
+  min-height: 200px;
+  overflow-y: visible;
+}
+.sidebar-widget-content {
+  height: fit-content;
+  width: 100%;
+}
+.sidebar-widget-content.hide {
+  display: none;
+}
+.sidebar-widget-content.show {
+  display: block;
+}
+.sidebar-resize-handle {
+  transition: background-color 0.2s ease;
+  background-color: transparent;
+  position: absolute;
+  z-index: var(--z-dropdown);
+}
+.sidebar-resize-handle:hover {
+  opacity: 0.5;
+  background-color: var(--accent-blue);
+}
+.sidebar-resize-handle.vertical {
+  bottom: 0;
+  cursor: ew-resize;
+  width: 4px;
+  left: 0;
+  top: 0;
+}
+.sidebar-resize-handle.horizontal {
+  right: 0;
+  height: 4px;
+  cursor: ns-resize;
+  left: 0;
+  top: 0;
+}
+.bonitobook-button {
+  font-weight: 500;
+  background-color: var(--bg-primary);
+  border-radius: var(--spacing-xs);
+  align-items: center;
+  box-shadow: var(--shadow-button);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  min-width: 80px;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  transition: all var(--transition-slow);
+  border: 1px solid var(--border-secondary);
+  justify-content: center;
+  display: inline-flex;
+  color: var(--text-primary);
+}
+.bonitobook-button:hover {
+  background-color: var(--hover-bg);
+  border-color: var(--accent-blue);
+}
+.bonitobook-button:focus {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+  border-color: var(--accent-blue);
+}
+.bonitobook-button:active {
+  box-shadow: 0 var(--spacing-xs) var(--spacing-sm) 0 var(--shadow-color-button);
+  transform: translateY(1px);
+}
+.bonitobook-input {
+  transition: all var(--transition-slow);
+  font-size: var(--font-size-base);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--bg-primary);
+  width: 100%;
+  border: 1px solid var(--border-secondary);
+  outline: none;
+  color: var(--text-primary);
+  border-radius: var(--spacing-xs);
+}
+.bonitobook-input:hover {
+  border-color: var(--accent-blue);
+}
+.bonitobook-input:focus {
+  box-shadow: var(--shadow-focus);
+  border-color: var(--accent-blue);
+}
+.bonitobook-input:disabled {
+  cursor: not-allowed;
+  background-color: var(--hover-bg);
+  color: var(--text-secondary);
+}
+.bonitobook-checkbox {
+  position: relative;
+  border-radius: var(--spacing-xxs);
+  cursor: pointer;
+  appearance: none;
+  transition: all var(--transition-slow);
+  -webkit-appearance: none;
+  width: var(--width-xs);
+  border: 1px solid var(--border-secondary);
+  flex-shrink: 0;
+  height: var(--width-xs);
+  margin: 0 var(--spacing-sm) 0 0;
+  -moz-appearance: none;
+}
+.bonitobook-checkbox:hover {
+  border-color: var(--accent-blue);
+}
+.bonitobook-checkbox:focus {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+  border-color: var(--accent-blue);
+}
+.bonitobook-checkbox:checked {
+  background-color: var(--accent-blue);
+  border-color: var(--accent-blue);
+}
+.bonitobook-checkbox:checked::after {
+  content: "✓";
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  position: absolute;
+  left: 50%;
+  color: white;
+  transform: translate(-50%, -50%);
+  top: 50%;
+}
+.bonitobook-dropdown {
+  background-repeat: no-repeat;
+  background-color: var(--bg-primary);
+  border-radius: var(--spacing-xs);
+  background-size: var(--spacing-md);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  padding: var(--spacing-sm) var(--spacing-md);
+  outline: none;
+  appearance: none;
+  transition: all var(--transition-slow);
+  -webkit-appearance: none;
+  padding-right: 36px;
+  width: 100%;
+  border: 1px solid var(--border-secondary);
+  background-position: right var(--spacing-md) center;
+  -moz-appearance: none;
+  color: var(--text-primary);
+}
+.bonitobook-dropdown:hover {
+  border-color: var(--accent-blue);
+}
+.bonitobook-dropdown:focus {
+  box-shadow: var(--shadow-focus);
+  border-color: var(--accent-blue);
+}
+.bonitobook-card {
+  margin: var(--spacing-sm);
+  box-shadow: var(--shadow-soft);
+  padding: var(--spacing-sm);
+  background-color: var(--bg-primary);
+  overflow: hidden;
+  border: 1px solid var(--border-secondary);
+  color: var(--text-primary);
+  border-radius: var(--spacing-sm);
+}
+.bonitobook-slider {
+  height: 6px;
+  transition: all 0.2s ease;
+  -webkit-appearance: none;
+  cursor: pointer;
+  width: 100%;
+  outline: none;
+  appearance: none;
+  -moz-appearance: none;
+  background: var(--border-secondary);
+  border-radius: var(--spacing-xxs);
+}
+.bonitobook-slider::-webkit-slider-thumb {
+  border-radius: 50%;
+  box-shadow: 0 var(--spacing-xxs) var(--spacing-xxs) 0 var(--shadow-color-button);
+  cursor: pointer;
+  appearance: none;
+  background: var(--accent-blue);
+  transition: all 0.2s ease;
+  -webkit-appearance: none;
+  width: var(--width-sm);
+  border: 1px solid var(--bg-primary);
+  height: var(--width-sm);
+  -moz-appearance: none;
+}
+.bonitobook-slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 var(--spacing-xxs) var(--spacing-xs) 0 var(--shadow-color-button);
+  transform: scale(1.1);
+}
+.bonitobook-slider::-moz-range-thumb {
+  height: var(--width-sm);
+  box-shadow: 0 var(--spacing-xxs) 6px 0 var(--shadow-color-button);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  width: var(--width-sm);
+  border: 2px solid var(--bg-primary);
+  background: var(--accent-blue);
+  border-radius: 50%;
+}
+.bonitobook-slider::-moz-range-track {
+  height: 6px;
+  width: 100%;
+  border: none;
+  background: var(--border-secondary);
+  border-radius: var(--spacing-xxs);
+}
+.bonitobook-slider:focus {
+  outline: none;
+}
+.bonitobook-slider:focus::-webkit-slider-thumb {
+  box-shadow: var(--shadow-focus), 0 var(--spacing-xxs) 6px 0 var(--shadow-color-button);
+}
+.manipulate-container {
+  margin: var(--spacing-lg) 0;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  display: flex;
+  border: 1px solid var(--border-primary);
+  flex-direction: column;
+  border-radius: var(--spacing-sm);
+}
+.manipulate-controls {
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+}
+.manipulate-control-row {
+  gap: var(--spacing-md);
+  display: flex;
+  align-items: center;
+}
+.manipulate-label {
+  font-weight: 500;
+  text-align: left;
+  font-size: var(--font-size-sm);
+  min-width: 120px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+.manipulate-widget {
+  flex: 1;
+  min-width: 0;
+}
+.manipulate-output {
+  border-radius: var(--spacing-xs);
+  justify-content: center;
+  min-height: 100px;
+  padding: var(--spacing-md);
+  display: flex;
+  align-items: center;
+}
+.book-spinner {
+  animation: spinner-stripes 1.5s linear infinite;
+  overflow: hidden;
+  position: relative;
+  border-radius: 4px;
+  background-size: 40px 100%;
+  box-shadow: 0 0 var(--spacing-sm) 0 var(--shadow-color-soft);
+  background: repeating-linear-gradient(45deg, var(--accent-blue) 0px, var(--accent-blue) 10px, var(--border-primary) 10px, var(--border-primary) 20px);
+  width: 100%;
+  height: 8px;
+  pointer-events: none;
+  display: block;
+}
+@keyframes spinner-stripes {
+  100% {
+    background-position: 40px 0;
+  }
+  0% {
+    background-position: 0 0;
+  }
+}
+.book-spinner.hidden {
+  opacity: 0;
+}
+.interactive-error-widget {
+  margin: var(--spacing-sm) 0;
+  box-shadow: 0 var(--spacing-xxs) var(--spacing-sm) 0 var(--shadow-color-soft);
+  padding: var(--spacing-lg);
+  border: 1px solid #dc3545;
+  border-radius: var(--spacing-sm);
+}
+.interactive-error-widget h4 {
+  margin: 0 0 var(--spacing-sm) 0;
+  font-weight: 600;
+  font-size: 1.1em;
+  color: #dc3545;
+}
+.interactive-error-widget pre {
+  font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace;
+  white-space: pre-wrap;
+  margin: var(--spacing-sm) 0;
+  font-size: var(--font-size-sm);
+  word-wrap: break-word;
+  line-height: 1.4;
+  padding: var(--spacing-md);
+  border: 1px solid rgba(220, 53, 69, 0.2);
+  border-radius: var(--spacing-xs);
+}
+.interactive-error-widget .collapsible-content > div > div {
+  font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace;
+  border-left: 3px solid var(--border-primary);
+  margin: 2px 0;
+  transition: background-color 0.2s ease;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  padding: 4px 8px;
+  border-radius: 0 4px 4px 0;
+}
+.error-file-link {
+  font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace;
+  transition: all var(--transition-slow);
+  cursor: pointer;
+  padding: 1px 3px;
+  text-decoration: none;
+  color: var(--accent-blue);
+  border-radius: 3px;
+}
+.error-file-link:hover {
+  text-decoration: underline;
+  background-color: rgba(3, 102, 214, 0.1);
+}
+.interactive-error-widget span[style*='font-weight: bold'] {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+@media (max-width: 768px) {
+  :root {
+    --editor-width: 95vw;
+  }
+}
+@media (max-width: 480px) {
+  :root {
+    --border-radius-large: 3px;
+    --border-radius-small: 2px;
+  }
+  .markdown-body {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  .new-cell-buttons {
+    left: -0.5rem;
+  }
+  .new-cell-plus {
+    left: -0.5rem;
+  }
+}
+</style></div><div data-jscall-id="7"><script data-jscall-id="8" type="module">Bonito.init_session("cc99d71a-792d-402d-8b48-7d3c7c98ab79", null, "sub", false);
+</script><span data-jscall-id="2"></span></div></div></div><div data-jscall-id="9"><div data-jscall-id="10" class=" style_7" style=""><div data-jscall-id="11" class=" style_6" style=""><div data-jscall-id="12"><div data-jscall-id="13" class="book-main-menu"><div data-jscall-id="14" class="saving small-menu-bar"><img data-jscall-id="15" src="bonito/svg/save3176540142350900379.svg" class="codicon  style_2" style="" /><div data-jscall-id="16" class="small-button" onclick=""><img data-jscall-id="17" src="bonito/svg/markdown13828436000741245850.svg" class="codicon  style_2" style="" /></div><div data-jscall-id="18" class="small-button" onclick=""><img data-jscall-id="19" src="bonito/svg/file-pdf1740500752613821882.svg" class="codicon  style_2" style="" /></div></div></div><div data-jscall-id="20" id="d710b62f-9356-489d-b3f0-572ada41097c" class="cell-editor-container editor-collapsed"><div data-jscall-id="21" id="d710b62f-9356-489d-b3f0-572ada41097c-container" class=" style_5" style="" tabindex="0"><div data-jscall-id="22" class=" style_5" style=""><div data-jscall-id="23" id="d710b62f-9356-489d-b3f0-572ada41097c-hover" class="hover-buttons"><button data-jscall-id="24" class="small-button toggle-button" onclick=""><img data-jscall-id="25" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="26" class="small-button toggle-button" onclick=""><img data-jscall-id="27" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="28" class="small-button toggle-button active" onclick=""><img data-jscall-id="29" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="30" class="small-button" onclick=""><img data-jscall-id="31" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_3" style="" /></button></div><div data-jscall-id="32" id="d710b62f-9356-489d-b3f0-572ada41097c-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="33"><div data-jscall-id="34" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="36"><div data-jscall-id="37" class="cell-logging hide-horizontal"><span data-jscall-id="38"></span></div></div><img data-jscall-id="39" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_4" style="" /></div><div data-jscall-id="40" tabindex="0"><div data-jscall-id="35" class="cell-output cell-output-markdown "><div data-jscall-id="46"><div data-jscall-id="subsession-application-dom" id="1ee1641d-f959-4dd7-885d-847c82fe0dc6" class="bonito-fragment"><div data-jscall-id="47"><style data-jscall-id="48"></style></div><div data-jscall-id="49"><script data-jscall-id="50" type="module">Bonito.init_session("1ee1641d-f959-4dd7-885d-847c82fe0dc6", null, "sub", false);
+</script><span data-jscall-id="41"><div data-jscall-id="42" class="markdown-body"><h1 data-jscall-id="43" id="View Factors Analysis">View Factors Analysis</h1><p data-jscall-id="44">This example demonstrates Raycore&#39;s analysis capabilities for radiosity and illumination calculations.</p><h2 data-jscall-id="45" id="Scene Setup">Scene Setup</h2></div></span></div></div></div></div></div></div><div data-jscall-id="51" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="52" id="f21e63b3-1bfe-4ce9-a7ee-fcdc631a1bdb" class="cell-editor-container"><div data-jscall-id="53" id="f21e63b3-1bfe-4ce9-a7ee-fcdc631a1bdb-container" class=" style_5" style="" tabindex="0"><div data-jscall-id="54" class=" style_5" style=""><div data-jscall-id="55" id="f21e63b3-1bfe-4ce9-a7ee-fcdc631a1bdb-hover" class="hover-buttons"><button data-jscall-id="56" class="small-button toggle-button active" onclick=""><img data-jscall-id="57" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="58" class="small-button toggle-button" onclick=""><img data-jscall-id="59" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="60" class="small-button toggle-button active" onclick=""><img data-jscall-id="61" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="62" class="small-button" onclick=""><img data-jscall-id="63" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_3" style="" /></button></div><div data-jscall-id="64" id="f21e63b3-1bfe-4ce9-a7ee-fcdc631a1bdb-card-content" class="cell-editor " style="position: relative;"><div data-jscall-id="65"><div data-jscall-id="66" class="monaco-editor-div language-julia"></div></div><div data-jscall-id="68"><div data-jscall-id="69" class="cell-logging hide-horizontal"><span data-jscall-id="70"></span></div></div><img data-jscall-id="71" src="bonito/svg/julia-logo8054366999792083566.svg" class="codicon small-language-icon style_4" style="" /></div><div data-jscall-id="72" tabindex="0"><div data-jscall-id="67" class="cell-output cell-output-julia "><div data-jscall-id="77"><div data-jscall-id="subsession-application-dom" id="465d5aac-e5d6-455b-bd52-554ed917bb04" class="bonito-fragment"><div data-jscall-id="78"><style data-jscall-id="79"></style><style data-jscall-id="80">.wglmakie-spinner {
+  animation: wglmakie-spin 1.0s linear infinite;
+  position: absolute;
+  left: 50%;
+  z-index: 1000;
+  border-radius: 50%;
+  width: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  transform: translate(-50%, -50%);
+  border-top: 4px solid currentColor;
+  height: 40px;
+  pointer-events: none;
+  top: 50%;
+}
+@keyframes wglmakie-spin {
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+</style></div><div data-jscall-id="81"><script data-jscall-id="82" type="module">Bonito.init_session("465d5aac-e5d6-455b-bd52-554ed917bb04", Bonito.fetch_binary('bonito/bin/3b25fde1a33da16761e4579ecf188d7475993ca3-4716840192674608764.bin'), "sub", false);
+</script><span data-jscall-id="73"><div data-jscall-id="74" style="width: 100%; height: 100%; position: relative;"><canvas data-jscall-id="75" height="450px" data-lm-suppress-shortcuts="true" width="600px" data-jp-suppress-context-menu tabindex="0" style="display: block"></canvas><div data-jscall-id="76" class="wglmakie-spinner"></div></div></span></div></div></div></div></div></div><div data-jscall-id="83" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="84" id="0443bae2-6764-4409-b4ae-fccd5c8b11f1" class="cell-editor-container editor-collapsed"><div data-jscall-id="85" id="0443bae2-6764-4409-b4ae-fccd5c8b11f1-container" class=" style_5" style="" tabindex="0"><div data-jscall-id="86" class=" style_5" style=""><div data-jscall-id="87" id="0443bae2-6764-4409-b4ae-fccd5c8b11f1-hover" class="hover-buttons"><button data-jscall-id="88" class="small-button toggle-button" onclick=""><img data-jscall-id="89" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="90" class="small-button toggle-button" onclick=""><img data-jscall-id="91" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="92" class="small-button toggle-button active" onclick=""><img data-jscall-id="93" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="94" class="small-button" onclick=""><img data-jscall-id="95" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_3" style="" /></button></div><div data-jscall-id="96" id="0443bae2-6764-4409-b4ae-fccd5c8b11f1-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="97"><div data-jscall-id="98" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="100"><div data-jscall-id="101" class="cell-logging hide-horizontal"><span data-jscall-id="102"></span></div></div><img data-jscall-id="103" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_4" style="" /></div><div data-jscall-id="104" tabindex="0"><div data-jscall-id="99" class="cell-output cell-output-markdown "><div data-jscall-id="109"><div data-jscall-id="subsession-application-dom" id="85cc0472-8f9a-4e43-8fb6-cc4a33b52f9d" class="bonito-fragment"><div data-jscall-id="110"><style data-jscall-id="111"></style></div><div data-jscall-id="112"><script data-jscall-id="113" type="module">Bonito.init_session("85cc0472-8f9a-4e43-8fb6-cc4a33b52f9d", null, "sub", false);
+</script><span data-jscall-id="105"><div data-jscall-id="106" class="markdown-body"><h2 data-jscall-id="107" id="View Factors">View Factors</h2><p data-jscall-id="108">View factors quantify how much each surface &#34;sees&#34; every other surface - essential for radiosity calculations.</p></div></span></div></div></div></div></div></div><div data-jscall-id="114" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="115" id="17f8e230-34ca-4e41-b28e-fdc46ace07ba" class="cell-editor-container"><div data-jscall-id="116" id="17f8e230-34ca-4e41-b28e-fdc46ace07ba-container" class=" style_5" style="" tabindex="0"><div data-jscall-id="117" class=" style_5" style=""><div data-jscall-id="118" id="17f8e230-34ca-4e41-b28e-fdc46ace07ba-hover" class="hover-buttons"><button data-jscall-id="119" class="small-button toggle-button active" onclick=""><img data-jscall-id="120" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="121" class="small-button toggle-button" onclick=""><img data-jscall-id="122" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="123" class="small-button toggle-button active" onclick=""><img data-jscall-id="124" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="125" class="small-button" onclick=""><img data-jscall-id="126" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_3" style="" /></button></div><div data-jscall-id="127" id="17f8e230-34ca-4e41-b28e-fdc46ace07ba-card-content" class="cell-editor " style="position: relative;"><div data-jscall-id="128"><div data-jscall-id="129" class="monaco-editor-div language-julia"></div></div><div data-jscall-id="131"><div data-jscall-id="132" class="cell-logging hide-horizontal"><span data-jscall-id="133"></span></div></div><img data-jscall-id="134" src="bonito/svg/julia-logo8054366999792083566.svg" class="codicon small-language-icon style_4" style="" /></div><div data-jscall-id="135" tabindex="0"><div data-jscall-id="130" class="cell-output cell-output-julia "><div data-jscall-id="140"><div data-jscall-id="subsession-application-dom" id="ad26a01b-5fb8-4e68-8007-ce9136f1f9a5" class="bonito-fragment"><div data-jscall-id="141"><style data-jscall-id="142"></style><style data-jscall-id="143">.wglmakie-spinner {
+  animation: wglmakie-spin 1.0s linear infinite;
+  position: absolute;
+  left: 50%;
+  z-index: 1000;
+  border-radius: 50%;
+  width: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  transform: translate(-50%, -50%);
+  border-top: 4px solid currentColor;
+  height: 40px;
+  pointer-events: none;
+  top: 50%;
+}
+@keyframes wglmakie-spin {
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+</style></div><div data-jscall-id="144"><script data-jscall-id="145" type="module">Bonito.init_session("ad26a01b-5fb8-4e68-8007-ce9136f1f9a5", Bonito.fetch_binary('bonito/bin/b41ee08cd9ace8917a9410e269839c5c4c27f94a-11734832773175679169.bin'), "sub", false);
+</script><span data-jscall-id="136"><div data-jscall-id="137" style="width: 100%; height: 100%; position: relative;"><canvas data-jscall-id="138" height="450px" data-lm-suppress-shortcuts="true" width="600px" data-jp-suppress-context-menu tabindex="0" style="display: block"></canvas><div data-jscall-id="139" class="wglmakie-spinner"></div></div></span></div></div></div></div></div></div><div data-jscall-id="146" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="147" id="6c73e333-6474-4963-826a-fc6b0e0d1db9" class="cell-editor-container editor-collapsed"><div data-jscall-id="148" id="6c73e333-6474-4963-826a-fc6b0e0d1db9-container" class=" style_5" style="" tabindex="0"><div data-jscall-id="149" class=" style_5" style=""><div data-jscall-id="150" id="6c73e333-6474-4963-826a-fc6b0e0d1db9-hover" class="hover-buttons"><button data-jscall-id="151" class="small-button toggle-button" onclick=""><img data-jscall-id="152" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="153" class="small-button toggle-button" onclick=""><img data-jscall-id="154" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="155" class="small-button toggle-button active" onclick=""><img data-jscall-id="156" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="157" class="small-button" onclick=""><img data-jscall-id="158" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_3" style="" /></button></div><div data-jscall-id="159" id="6c73e333-6474-4963-826a-fc6b0e0d1db9-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="160"><div data-jscall-id="161" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="163"><div data-jscall-id="164" class="cell-logging hide-horizontal"><span data-jscall-id="165"></span></div></div><img data-jscall-id="166" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_4" style="" /></div><div data-jscall-id="167" tabindex="0"><div data-jscall-id="162" class="cell-output cell-output-markdown "><div data-jscall-id="173"><div data-jscall-id="subsession-application-dom" id="5c423ecc-3133-4eaa-8a1a-f0e993587803" class="bonito-fragment"><div data-jscall-id="174"><style data-jscall-id="175"></style></div><div data-jscall-id="176"><script data-jscall-id="177" type="module">Bonito.init_session("5c423ecc-3133-4eaa-8a1a-f0e993587803", null, "sub", false);
+</script><span data-jscall-id="168"><div data-jscall-id="169" class="markdown-body"><p data-jscall-id="170">Higher values &#40;warm colors&#41; indicate faces that see more of the surrounding geometry.</p><h2 data-jscall-id="171" id="Illumination">Illumination</h2><p data-jscall-id="172">Calculate how much each face is exposed to rays from a specific viewing direction.</p></div></span></div></div></div></div></div></div><div data-jscall-id="178" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="179" id="0d5c9895-f940-4c9b-8a3e-7f6be6ad674c" class="cell-editor-container"><div data-jscall-id="180" id="0d5c9895-f940-4c9b-8a3e-7f6be6ad674c-container" class=" style_5" style="" tabindex="0"><div data-jscall-id="181" class=" style_5" style=""><div data-jscall-id="182" id="0d5c9895-f940-4c9b-8a3e-7f6be6ad674c-hover" class="hover-buttons"><button data-jscall-id="183" class="small-button toggle-button active" onclick=""><img data-jscall-id="184" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="185" class="small-button toggle-button" onclick=""><img data-jscall-id="186" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="187" class="small-button toggle-button active" onclick=""><img data-jscall-id="188" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="189" class="small-button" onclick=""><img data-jscall-id="190" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_3" style="" /></button></div><div data-jscall-id="191" id="0d5c9895-f940-4c9b-8a3e-7f6be6ad674c-card-content" class="cell-editor " style="position: relative;"><div data-jscall-id="192"><div data-jscall-id="193" class="monaco-editor-div language-julia"></div></div><div data-jscall-id="195"><div data-jscall-id="196" class="cell-logging hide-horizontal"><span data-jscall-id="197"></span></div></div><img data-jscall-id="198" src="bonito/svg/julia-logo8054366999792083566.svg" class="codicon small-language-icon style_4" style="" /></div><div data-jscall-id="199" tabindex="0"><div data-jscall-id="194" class="cell-output cell-output-julia "><div data-jscall-id="204"><div data-jscall-id="subsession-application-dom" id="de01debd-48e3-42e0-bef2-8872bf924812" class="bonito-fragment"><div data-jscall-id="205"><style data-jscall-id="206"></style><style data-jscall-id="207">.wglmakie-spinner {
+  animation: wglmakie-spin 1.0s linear infinite;
+  position: absolute;
+  left: 50%;
+  z-index: 1000;
+  border-radius: 50%;
+  width: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  transform: translate(-50%, -50%);
+  border-top: 4px solid currentColor;
+  height: 40px;
+  pointer-events: none;
+  top: 50%;
+}
+@keyframes wglmakie-spin {
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+</style></div><div data-jscall-id="208"><script data-jscall-id="209" type="module">Bonito.init_session("de01debd-48e3-42e0-bef2-8872bf924812", Bonito.fetch_binary('bonito/bin/051ec58097a8ca607e50a580eb2b7ffe5c95ce7a-4140130699725638591.bin'), "sub", false);
+</script><span data-jscall-id="200"><div data-jscall-id="201" style="width: 100%; height: 100%; position: relative;"><canvas data-jscall-id="202" height="450px" data-lm-suppress-shortcuts="true" width="600px" data-jp-suppress-context-menu tabindex="0" style="display: block"></canvas><div data-jscall-id="203" class="wglmakie-spinner"></div></div></span></div></div></div></div></div></div><div data-jscall-id="210" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="211" id="a07fd081-83a3-4ae6-8923-91382b46504d" class="cell-editor-container editor-collapsed"><div data-jscall-id="212" id="a07fd081-83a3-4ae6-8923-91382b46504d-container" class=" style_5" style="" tabindex="0"><div data-jscall-id="213" class=" style_5" style=""><div data-jscall-id="214" id="a07fd081-83a3-4ae6-8923-91382b46504d-hover" class="hover-buttons"><button data-jscall-id="215" class="small-button toggle-button" onclick=""><img data-jscall-id="216" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="217" class="small-button toggle-button" onclick=""><img data-jscall-id="218" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="219" class="small-button toggle-button active" onclick=""><img data-jscall-id="220" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="221" class="small-button" onclick=""><img data-jscall-id="222" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_3" style="" /></button></div><div data-jscall-id="223" id="a07fd081-83a3-4ae6-8923-91382b46504d-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="224"><div data-jscall-id="225" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="227"><div data-jscall-id="228" class="cell-logging hide-horizontal"><span data-jscall-id="229"></span></div></div><img data-jscall-id="230" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_4" style="" /></div><div data-jscall-id="231" tabindex="0"><div data-jscall-id="226" class="cell-output cell-output-markdown "><div data-jscall-id="237"><div data-jscall-id="subsession-application-dom" id="d6c53f4b-a154-44b6-a894-05bd18f33c44" class="bonito-fragment"><div data-jscall-id="238"><style data-jscall-id="239"></style></div><div data-jscall-id="240"><script data-jscall-id="241" type="module">Bonito.init_session("d6c53f4b-a154-44b6-a894-05bd18f33c44", null, "sub", false);
+</script><span data-jscall-id="232"><div data-jscall-id="233" class="markdown-body"><p data-jscall-id="234">Faces directly visible from the viewing direction show higher illumination &#40;yellow&#41;.</p><h2 data-jscall-id="235" id="Centroid Calculation">Centroid Calculation</h2><p data-jscall-id="236">Find the average position of visible surface points from a given direction.</p></div></span></div></div></div></div></div></div><div data-jscall-id="242" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="243" id="a1b5cffe-fd1b-4f6e-94e5-304f07e8b01c" class="cell-editor-container"><div data-jscall-id="244" id="a1b5cffe-fd1b-4f6e-94e5-304f07e8b01c-container" class=" style_5" style="" tabindex="0"><div data-jscall-id="245" class=" style_5" style=""><div data-jscall-id="246" id="a1b5cffe-fd1b-4f6e-94e5-304f07e8b01c-hover" class="hover-buttons"><button data-jscall-id="247" class="small-button toggle-button active" onclick=""><img data-jscall-id="248" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="249" class="small-button toggle-button" onclick=""><img data-jscall-id="250" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="251" class="small-button toggle-button active" onclick=""><img data-jscall-id="252" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="253" class="small-button" onclick=""><img data-jscall-id="254" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_3" style="" /></button></div><div data-jscall-id="255" id="a1b5cffe-fd1b-4f6e-94e5-304f07e8b01c-card-content" class="cell-editor " style="position: relative;"><div data-jscall-id="256"><div data-jscall-id="257" class="monaco-editor-div language-julia"></div></div><div data-jscall-id="259"><div data-jscall-id="260" class="cell-logging hide-horizontal"><span data-jscall-id="261"></span></div></div><img data-jscall-id="262" src="bonito/svg/julia-logo8054366999792083566.svg" class="codicon small-language-icon style_4" style="" /></div><div data-jscall-id="263" tabindex="0"><div data-jscall-id="258" class="cell-output cell-output-julia "><div data-jscall-id="268"><div data-jscall-id="subsession-application-dom" id="e2692d3b-00cc-459f-8656-f36fb36fa479" class="bonito-fragment"><div data-jscall-id="269"><style data-jscall-id="270"></style><style data-jscall-id="271">.wglmakie-spinner {
+  animation: wglmakie-spin 1.0s linear infinite;
+  position: absolute;
+  left: 50%;
+  z-index: 1000;
+  border-radius: 50%;
+  width: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  transform: translate(-50%, -50%);
+  border-top: 4px solid currentColor;
+  height: 40px;
+  pointer-events: none;
+  top: 50%;
+}
+@keyframes wglmakie-spin {
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+</style></div><div data-jscall-id="272"><script data-jscall-id="273" type="module">Bonito.init_session("e2692d3b-00cc-459f-8656-f36fb36fa479", Bonito.fetch_binary('bonito/bin/13f697a27a8b8a33c419a1239a3ea7f6d7d84f37-12212793393613288643.bin'), "sub", false);
+</script><span data-jscall-id="264"><div data-jscall-id="265" style="width: 100%; height: 100%; position: relative;"><canvas data-jscall-id="266" height="450px" data-lm-suppress-shortcuts="true" width="600px" data-jp-suppress-context-menu tabindex="0" style="display: block"></canvas><div data-jscall-id="267" class="wglmakie-spinner"></div></div></span></div></div></div></div></div></div><div data-jscall-id="274" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="275" id="93d76eb3-27e2-4f7f-a329-249f539cff5a" class="cell-editor-container editor-collapsed"><div data-jscall-id="276" id="93d76eb3-27e2-4f7f-a329-249f539cff5a-container" class=" style_5" style="" tabindex="0"><div data-jscall-id="277" class=" style_5" style=""><div data-jscall-id="278" id="93d76eb3-27e2-4f7f-a329-249f539cff5a-hover" class="hover-buttons"><button data-jscall-id="279" class="small-button toggle-button" onclick=""><img data-jscall-id="280" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="281" class="small-button toggle-button" onclick=""><img data-jscall-id="282" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="283" class="small-button toggle-button active" onclick=""><img data-jscall-id="284" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_2" style="" /></button><button data-jscall-id="285" class="small-button" onclick=""><img data-jscall-id="286" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_3" style="" /></button></div><div data-jscall-id="287" id="93d76eb3-27e2-4f7f-a329-249f539cff5a-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="288"><div data-jscall-id="289" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="291"><div data-jscall-id="292" class="cell-logging hide-horizontal"><span data-jscall-id="293"></span></div></div><img data-jscall-id="294" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_4" style="" /></div><div data-jscall-id="295" tabindex="0"><div data-jscall-id="290" class="cell-output cell-output-markdown "><div data-jscall-id="299"><div data-jscall-id="subsession-application-dom" id="9ff3f510-78db-4a09-8b44-b68842154a16" class="bonito-fragment"><div data-jscall-id="300"><style data-jscall-id="301"></style></div><div data-jscall-id="302"><script data-jscall-id="303" type="module">Bonito.init_session("9ff3f510-78db-4a09-8b44-b68842154a16", null, "sub", false);
+</script><span data-jscall-id="296"><div data-jscall-id="297" class="markdown-body"><p data-jscall-id="298">The red sphere marks the centroid - useful for camera placement and focus calculations.</p></div></span></div></div></div></div></div></div><div data-jscall-id="304" class="cell-menu-proximity-area"></div></div></div></div></div></div></div></div></div></div></div></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="hw_acceleration.html">« Hardware RT Acceleration</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 4 December 2026 11:28">Friday 4 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>BVH Hit Tests · Raycore</title><meta name="title" content="BVH Hit Tests · Raycore"/><meta property="og:title" content="BVH Hit Tests · Raycore"/><meta property="twitter:title" content="BVH Hit Tests · Raycore"/><meta name="description" content="Documentation for Raycore."/><meta property="og:description" content="Documentation for Raycore."/><meta property="twitter:description" content="Documentation for Raycore."/><script data-outdated-warner src="assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="assets/documenter.js"></script><script src="search_index.js"></script><script src="siteinfo.js"></script><script src="../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="index.html">Raycore</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="index.html">Home</a></li><li><span class="tocitem">Examples</span><ul><li class="is-active"><a class="tocitem" href="bvh_hit_tests.html">BVH Hit Tests</a></li><li><a class="tocitem" href="raytracing_tutorial.html">Ray Tracing Tutorial</a></li><li><a class="tocitem" href="gpu_raytracing.html">GPU Ray Tracing Tutorial</a></li><li><a class="tocitem" href="hw_acceleration.html">Hardware RT Acceleration</a></li><li><a class="tocitem" href="viewfactors.html">View Factors and More</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Examples</a></li><li class="is-active"><a href="bvh_hit_tests.html">BVH Hit Tests</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href="bvh_hit_tests.html">BVH Hit Tests</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/JuliaGeometry/Raycore.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/JuliaGeometry/Raycore.jl/blob/master/docs/src/bvh_hit_tests.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="BVH-Hit-tests"><a class="docs-heading-anchor" href="#BVH-Hit-tests">BVH Hit tests</a><a id="BVH-Hit-tests-1"></a><a class="docs-heading-anchor-permalink" href="#BVH-Hit-tests" title="Permalink"></a></h1><div><div data-jscall-id="root" id="2b85245a-bb0f-4621-a01c-9353e6630c0b" class="bonito-fragment"><div><script src="bonito/js/Bonito.bundled10261065847571217372.js" type="module"></script><style></style></div><div><script type="module">Bonito.init_session("2b85245a-bb0f-4621-a01c-9353e6630c0b", Bonito.fetch_binary('bonito/bin/a6aed03c737fafafb6dc4c8910a697c09a231c56-10133824116856899363.bin'), "root", false);
+</script><div></div></div></div><div data-jscall-id="subsession-application-dom" id="3b9ee881-c9a4-4115-a2eb-94d49757ffab" class="bonito-fragment"><div><style>.style_4 {
+  width: 1.2em;
+}
+.style_5 {
+  width: 1.2em;
+  color: red;
+}
+.style_6 {
+  width: 10px;
+}
+.style_7 {
+  position: relative;
+}
+.style_8 {
+  justify-items: center;
+  align-content: center;
+  grid-template-rows: none;
+  align-items: center;
+  grid-template-areas: none;
+  width: 100%;
+  justify-content: center;
+  grid-template-columns: 1fr;
+  height: 100%;
+  grid-gap: 10px;
+  display: grid;
+}
+.style_9 {
+  width: 100%;
+}
+</style><style>@media (prefers-color-scheme: light) {
+  :root {
+    --ansi-bright-yellow: #ffff55;
+    --ansi-bright-red: #ff5555;
+    --ansi-bright-cyan: #55ffff;
+    --ansi-blue: #0451a5;
+    --ansi-bright-white: #ffffff;
+    --ansi-yellow: #949800;
+    --ansi-magenta: #bc05bc;
+    --ansi-bright-blue: #5555ff;
+    --ansi-bright-magenta: #ff55ff;
+    --ansi-bright-black: #686868;
+    --ansi-green: #00bc00;
+    --ansi-cyan: #0598bc;
+    --ansi-black: #000000;
+    --ansi-bright-green: #55ff55;
+    --ansi-red: #cd3131;
+    --ansi-white: #555555;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ansi-bright-yellow: #ffffa0;
+    --ansi-bright-red: #ff6b6b;
+    --ansi-bright-cyan: #8cffff;
+    --ansi-blue: #569cd6;
+    --ansi-bright-white: #ffffff;
+    --ansi-yellow: #dcdcaa;
+    --ansi-magenta: #c678dd;
+    --ansi-bright-blue: #7cc3ff;
+    --ansi-bright-magenta: #ff8cff;
+    --ansi-bright-black: #808080;
+    --ansi-green: #4ec9b0;
+    --ansi-cyan: #56b6c2;
+    --ansi-black: #000000;
+    --ansi-bright-green: #6bffb8;
+    --ansi-red: #f44747;
+    --ansi-white: #d4d4d4;
+  }
+}
+span.sgr1 {
+  font-weight: bolder;
+}
+span.sgr2 {
+  font-weight: lighter;
+}
+span.sgr3 {
+  font-style: italic;
+}
+span.sgr4 {
+  text-decoration: underline;
+}
+span.sgr7 {
+  background-color: var(--text-primary);
+  color: var(--bg-primary);
+}
+span.sgr8, span.sgr8 span, span span.sgr8 {
+  color: transparent;
+}
+span.sgr9 {
+  text-decoration: line-through;
+}
+span.sgr30 {
+  color: var(--ansi-black);
+}
+span.sgr31 {
+  color: var(--ansi-red);
+}
+span.sgr32 {
+  color: var(--ansi-green);
+}
+span.sgr33 {
+  color: var(--ansi-yellow);
+}
+span.sgr34 {
+  color: var(--ansi-blue);
+}
+span.sgr35 {
+  color: var(--ansi-magenta);
+}
+span.sgr36 {
+  color: var(--ansi-cyan);
+}
+span.sgr37 {
+  color: var(--ansi-white);
+}
+span.sgr40 {
+  background-color: var(--ansi-black);
+}
+span.sgr41 {
+  background-color: var(--ansi-red);
+}
+span.sgr42 {
+  background-color: var(--ansi-green);
+}
+span.sgr43 {
+  background-color: var(--ansi-yellow);
+}
+span.sgr44 {
+  background-color: var(--ansi-blue);
+}
+span.sgr45 {
+  background-color: var(--ansi-magenta);
+}
+span.sgr46 {
+  background-color: var(--ansi-cyan);
+}
+span.sgr47 {
+  background-color: var(--ansi-white);
+}
+span.sgr90 {
+  color: var(--ansi-bright-black);
+}
+span.sgr91 {
+  color: var(--ansi-bright-red);
+}
+span.sgr92 {
+  color: var(--ansi-bright-green);
+}
+span.sgr93 {
+  color: var(--ansi-bright-yellow);
+}
+span.sgr94 {
+  color: var(--ansi-bright-blue);
+}
+span.sgr95 {
+  color: var(--ansi-bright-magenta);
+}
+span.sgr96 {
+  color: var(--ansi-bright-cyan);
+}
+span.sgr97 {
+  color: var(--ansi-bright-white);
+}
+span.sgr100 {
+  background-color: var(--ansi-bright-black);
+}
+span.sgr101 {
+  background-color: var(--ansi-bright-red);
+}
+span.sgr102 {
+  background-color: var(--ansi-bright-green);
+}
+span.sgr103 {
+  background-color: var(--ansi-bright-yellow);
+}
+span.sgr104 {
+  background-color: var(--ansi-bright-blue);
+}
+span.sgr105 {
+  background-color: var(--ansi-bright-magenta);
+}
+span.sgr106 {
+  background-color: var(--ansi-bright-cyan);
+}
+span.sgr107 {
+  background-color: var(--ansi-bright-white);
+}
+.logging-widget {
+  white-space: pre-wrap;
+}
+</style></div><div><script type="module">Bonito.init_session("3b9ee881-c9a4-4115-a2eb-94d49757ffab", Bonito.fetch_binary('bonito/bin/6b4ffb5bf1dfbad0529c24d0a04fd9453002d903-5494753442459550176.bin'), "sub", false);
+</script><div data-jscall-id="1"><div data-jscall-id="3"><div data-jscall-id="subsession-application-dom" id="a7250d38-f8c1-4b7a-b0d5-969a08b4628d" class="bonito-fragment"><div data-jscall-id="4"><style data-jscall-id="5"></style><style data-jscall-id="6">:root {
+  --font-size-lg: 1rem;
+  --spacing-xs: 0.25rem;
+  --z-behind: -1;
+  --shadow-soft: 0 0 var(--spacing-xs) 0 var(--shadow-color-soft);
+  --spacing-lg: 1rem;
+  --spacing-xxs: 0.125rem;
+  --z-menu: 1001;
+  --border-radius-small: 0.1875rem;
+  --width-sm: 1.25rem;
+  --z-base: 1;
+  --font-size-sm: 0.8125rem;
+  --z-overlay: 50;
+  --width-md: 2.25rem;
+  --shadow-glow-animation: 0 0 var(--shadow-blur-md) 0 var(--glow-color);
+  --font-size-base: 0.875rem;
+  --max-height-medium: 60vh;
+  --text-font: 'Inter', 'Roboto', 'Arial', sans-serif;
+  --mono-font: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace;
+  --transition-fast: 0.1s ease-out;
+  --spacing-sm: 0.5rem;
+  --transition-slow: 0.2s ease-in;
+  --z-popup: 2000;
+  --editor-max-width: 95vw;
+  --shadow-inset: inset 1px 1px var(--shadow-blur-sm) 0 var(--shadow-color-inset);
+  --max-height-large: 80vh;
+  --shadow-glow: 0 0 var(--spacing-xs) 0 var(--accent-blue);
+  --spacing-md: 0.75rem;
+  --spacing-xl: 1.25rem;
+  --font-size-xs: 0.75rem;
+  --z-popup-close: 2001;
+  --shadow-focus: 0 0 0 var(--spacing-xss) var(--shadow-color-soft);
+  --z-dropdown: 10;
+  --z-modal: 1000;
+  --shadow-blur-sm: 3px;
+  --shadow-button: 0 1px var(--shadow-blur-sm) 0 var(--shadow-color-button);
+  --shadow-blur-md: 10px;
+  --editor-min-width: 25rem;
+  --editor-width: 90ch;
+  --border-radius-large: 0.3125rem;
+  --width-xs: 1rem;
+  --width-lg: 3rem;
+  --z-sidebar: 100;
+}
+* {
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  box-sizing: border-box;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+html {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+body {
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  font-family: var(--text-font);
+}
+pre {
+  margin-block: var(--spacing-xs) 0px;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+}
+li p {
+  display: inline;
+}
+mjx-container[jax='CHTML'][display='true'] {
+  display: inline;
+}
+@media (prefers-color-scheme: light) {
+  .interactive-error-widget pre {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+  .bonitobook-dropdown {
+    background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%23666" d="M2 0L0 2h4zm0 5L0 3h4z"/></svg>');
+  }
+  :root {
+    --text-primary: #24292e;
+    --scrollbar-track: #f1f1f1;
+    --icon-hover-color: #333333;
+    --border-secondary: #ccc;
+    --shadow-color-inset: rgba(0, 0, 0, 0.2);
+    --bg-primary: #ffffff;
+    --glow-color: rgba(0, 150, 51, 0.8);
+    --border-primary: rgba(0, 0, 0, 0.1);
+    --accent-blue: #0366d6;
+    --text-secondary: #555555;
+    --menu-hover-bg: rgba(0, 0, 0, 0.05);
+    --icon-color: #666666;
+    --scrollbar-thumb: #c1c1c1;
+    --hover-bg: #ddd;
+    --shadow-color-button: rgba(0, 0, 0, 0.2);
+    --shadow-color-soft: rgba(0, 0, 51, 0.2);
+    --icon-hover-filter: brightness(0.7);
+    --icon-filter: none;
+    --scrollbar-thumb-hover: #a8a8a8;
+  }
+  .interactive-error-widget .collapsible-content > div > div {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+  .interactive-error-widget .collapsible-content > div > div:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .interactive-error-widget pre {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: #ffccd5;
+  }
+  .bonitobook-dropdown {
+    background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%23ccc" d="M2 0L0 2h4zm0 5L0 3h4z"/></svg>');
+  }
+  :root {
+    --text-primary: rgb(212, 212, 212);
+    --scrollbar-track: #2d2d2d;
+    --icon-hover-color: #ffffff;
+    --border-secondary: rgba(255, 255, 255, 0.1);
+    --shadow-color-inset: rgba(0, 0, 0, 0.5);
+    --bg-primary: #1e1e1e;
+    --glow-color: rgba(10, 155, 55, 0.5);
+    --border-primary: rgba(255, 255, 255, 0.1);
+    --accent-blue: #0366d6;
+    --text-secondary: rgb(212, 212, 212);
+    --menu-hover-bg: rgba(255, 255, 255, 0.05);
+    --icon-color: #cccccc;
+    --scrollbar-thumb: #555555;
+    --hover-bg: rgba(255, 255, 255, 0.1);
+    --shadow-color-button: rgba(255, 255, 255, 0.2);
+    --shadow-color-soft: rgba(255, 255, 255, 0.2);
+    --icon-hover-filter: invert(1) brightness(1.2);
+    --icon-filter: invert(1);
+    --scrollbar-thumb-hover: #777777;
+  }
+  img[src*='python-logo'], img[src*='julia-logo'] {
+    filter: brightness(1.3) contrast(1.1);
+  }
+  .interactive-error-widget .collapsible-content > div > div {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  .interactive-error-widget .collapsible-content > div > div:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+}
+@media print {
+  @page {
+    margin: 0.5in;
+    size: A4;
+  }
+  .book-wrapper, .book-document, .book-main-content, .book-content {
+    height: auto !important;
+    margin: 0 !important;
+    max-height: none !important;
+    flex: none !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+  @page :first {
+    margin-top: 0.3in;
+  }
+  .book-main-menu, .cell-logging, .sidebar-main-container, .sidebar-tabs, .sidebar-content-container, .book-bottom-panel, .new-cell-menu, .hover-buttons {
+    display: none !important;
+  }
+  * {
+    print-color-adjust: exact !important;
+    filter: none !important;
+    color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+}
+body.bonito-export-mode .hover-buttons, body.bonito-export-mode .cell-menu-proximity-area, body.bonito-export-mode .new-cell-menu {
+  display: none !important;
+}
+.quick-input-widget, .find-widget {
+  position: fixed !important;
+  top: 10px !important;
+}
+.monaco-list {
+  max-height: var(--max-height-medium);
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+.monaco-editor-div {
+  margin: 0;
+  padding: 0;
+  width: var(--editor-width);
+}
+.sidebar-widget-content .monaco-editor-div.hide-horizontal {
+  display: block !important;
+}
+.cell-editor-container {
+  position: relative;
+}
+.cell-menu-proximity-area {
+  height: 20px;
+  pointer-events: auto;
+  background-color: transparent;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  z-index: var(--z-behind);
+  top: -20px;
+}
+.cell-editor-container.editor-collapsed .cell-menu-proximity-area {
+  background-color: transparent;
+  position: absolute;
+  left: 0;
+  z-index: var(--z-base);
+  border-radius: 2px;
+  transition: all var(--transition-slow);
+  opacity: 0;
+  width: 100%;
+  border: none;
+  height: 6px;
+  pointer-events: auto;
+  top: 0;
+}
+.cell-editor-container.editor-collapsed .cell-menu-proximity-area:hover {
+  border-style: solid;
+  opacity: 1;
+  background-color: var(--hover-bg);
+  transform: scaleY(1.2);
+}
+.cell-editor {
+  box-shadow: var(--shadow-soft);
+  padding: var(--spacing-sm) 0px var(--spacing-sm) 0px;
+  position: relative;
+  width: fit-content;
+  border-radius: var(--border-radius-large);
+}
+.cell-editor.focused {
+  box-shadow: var(--shadow-glow);
+}
+.cell-logging {
+  max-width: var(--editor-width);
+  margin: 0;
+  max-height: 500px;
+  overflow-y: auto;
+  padding: 0;
+}
+.logging-widget {
+  white-space: pre-wrap;
+  height: 100%;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  overflow-y: auto;
+  line-height: 1.4;
+  padding: var(--spacing-sm);
+  width: 100%;
+  word-wrap: break-word;
+  font-family: var(--mono-font);
+}
+.logging-widget pre {
+  margin: 0;
+  word-wrap: break-word;
+  padding: 0;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.hover-buttons {
+  right: -10px;
+  opacity: 0.0;
+  pointer-events: auto;
+  position: absolute;
+  z-index: var(--z-overlay);
+  top: -23px;
+}
+.cell-output {
+  margin: var(--spacing-xs);
+  max-height: 1000px;
+  overflow-y: auto;
+  overflow-x: visible;
+  width: var(--editor-width);
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono-font);
+}
+.cell-output-markdown.cell-output {
+  max-height: none;
+  overflow-y: visible;
+  font-family: var(--text-font);
+}
+.hide-vertical {
+  display: none;
+}
+.show-vertical {
+  display: block;
+}
+.hide-horizontal {
+  height: 6px;
+  overflow: hidden;
+  position: relative;
+}
+.show-horizontal {
+  display: block;
+}
+.loading-cell {
+  animation: shadow-pulse 1.5s ease-in-out infinite;
+  box-shadow: var(--shadow-soft);
+}
+@keyframes shadow-pulse {
+  100% {
+    box-shadow: var(--shadow-soft);
+  }
+  50% {
+    box-shadow: var(--shadow-glow-animation);
+  }
+  0% {
+    box-shadow: var(--shadow-soft);
+  }
+}
+.small-language-icon {
+  right: 8px;
+  bottom: 4px;
+  opacity: 0.8;
+  filter: var(--icon-filter);
+  pointer-events: none;
+  position: absolute;
+  color: var(--icon-color);
+}
+.codicon {
+  -moz-osx-font-smoothing: grayscale;
+  -ms-user-select: none;
+  -webkit-user-select: none;
+  filter: var(--icon-filter);
+  text-rendering: auto;
+  user-select: none;
+  text-decoration: none;
+  flex-shrink: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-user-select: none;
+  text-align: center;
+  display: inline-block;
+  color: var(--icon-color);
+  text-transform: none;
+}
+.codicon svg {
+  fill: currentColor;
+  display: block;
+}
+.codicon:hover {
+  filter: var(--icon-hover-filter);
+  color: var(--icon-hover-color);
+}
+.small-button img:not([src*='python-logo']):not([src*='julia-logo']), .small-button svg {
+  filter: var(--icon-filter);
+}
+.small-button:hover img:not([src*='python-logo']):not([src*='julia-logo']), .small-button:hover svg {
+  filter: var(--icon-hover-filter);
+}
+.codicon svg, .small-language-icon svg, .codicon img {
+  filter: var(--icon-filter);
+}
+.markdown-body {
+  text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  font-size: 16px;
+  word-wrap: break-word;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  color: var(--text-primary);
+  font-family: var(--text-font);
+}
+.markdown-body .octicon {
+  fill: currentColor;
+  display: inline-block;
+  vertical-align: text-bottom;
+}
+.markdown-body .anchor {
+  line-height: 1;
+  padding-right: 4px;
+  float: left;
+  margin-left: -20px;
+}
+.markdown-body .anchor:focus {
+  outline: none;
+}
+.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6 {
+  margin-bottom: 0;
+  margin-top: 0;
+}
+.markdown-body h1 {
+  font-weight: 600;
+  font-size: 32px;
+}
+.markdown-body h2 {
+  font-weight: 600;
+  font-size: 24px;
+}
+.markdown-body h3 {
+  font-weight: 600;
+  font-size: 20px;
+}
+.markdown-body h4 {
+  font-weight: 600;
+  font-size: 16px;
+}
+.markdown-body h5 {
+  font-weight: 600;
+  font-size: 14px;
+}
+.markdown-body h6 {
+  font-weight: 600;
+  font-size: 12px;
+}
+.markdown-body a {
+  text-decoration: none;
+  color: var(--accent-blue);
+}
+.markdown-body a:hover {
+  text-decoration: underline;
+}
+.markdown-body strong {
+  font-weight: 600;
+}
+.markdown-body hr {
+  height: 0;
+  margin: var(--spacing-lg) 0;
+  overflow: hidden;
+  border-bottom: 1px solid #dfe2e5;
+  border: 0;
+  background: transparent;
+}
+.markdown-body table {
+  border-spacing: 0;
+  border-collapse: collapse;
+}
+.markdown-body td, .markdown-body th {
+  padding: 0;
+}
+.markdown-body blockquote {
+  border-left: .25em solid #dfe2e5;
+  padding: 0 1em;
+  color: #6a737d;
+}
+.markdown-body code, .markdown-body pre {
+  font-size: 12px;
+  font-family: SFMono-Regular,Consolas,Liberation Mono,Menlo,Courier,monospace;
+}
+.markdown-body pre {
+  margin-bottom: 0;
+  margin-top: 0;
+}
+.markdown-body img {
+  border-style: none;
+}
+.markdown-body input {
+  overflow: visible;
+  font: inherit;
+}
+.data-frame {
+  margin: 1rem 0;
+}
+.data-frame table {
+  font-size: 13px;
+  border-collapse: collapse;
+  font-family: var(--mono-font);
+}
+.data-frame th {
+  font-weight: 500;
+  padding: 8px 12px;
+  background-color: var(--hover-bg);
+  border-bottom: 1px solid var(--border-primary);
+  font-family: var(--mono-font);
+}
+.data-frame td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-primary);
+  font-family: var(--mono-font);
+}
+.data-frame .rowLabel {
+  text-align: right;
+  background-color: var(--hover-bg);
+  font-family: var(--mono-font);
+}
+.flex-row {
+  display: flex;
+  flex-direction: row;
+}
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+.center-content {
+  justify-content: center;
+  align-items: center;
+}
+.inline-block {
+  display: inline-block;
+}
+.fit-content {
+  width: fit-content;
+}
+.max-width-90ch {
+  max-width: 90ch;
+}
+.gap-10 {
+  gap: 10px;
+}
+.full-width {
+  width: 100%;
+}
+::-webkit-scrollbar {
+  height: 12px;
+  width: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+.small-menu-bar {
+  border-radius: var(--spacing-sm);
+  box-shadow: var(--shadow-soft);
+  gap: 4px;
+  padding: 6px;
+  display: flex;
+  border: 1px solid var(--border-primary);
+  z-index: var(--z-menu);
+  align-items: center;
+}
+.small-button.toggled {
+  box-shadow: var(--shadow-inset);
+  opacity: 0.5;
+  filter: grayscale(100%);
+  border: none;
+  color: var(--text-primary);
+}
+.small-button {
+  margin-right: var(--spacing-xs);
+  background-color: var(--bg-primary);
+  border-radius: var(--spacing-sm);
+  align-items: center;
+  box-shadow: var(--shadow-button);
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  transition: background-color var(--transition-slow);
+  border: none;
+  justify-content: center;
+  display: inline-flex;
+  color: var(--text-secondary);
+}
+.toggle-button.active {
+  box-shadow: var(--shadow-inset);
+  color: var(--text-primary);
+}
+.small-button:hover {
+  background-color: var(--hover-bg);
+}
+.small-button.inactive {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.small-button.inactive:hover {
+  background-color: inherit;
+}
+.file-tabs-container {
+  overflow-x: auto;
+  display: flex;
+  border-bottom: 1px solid var(--border-primary);
+  flex-shrink: 0;
+}
+.file-tab {
+  border-radius: 6px 6px 0 0;
+  transition: all var(--transition-slow);
+  margin-right: 2px;
+  cursor: pointer;
+  padding: 8px 4px;
+  display: flex;
+  border-bottom: 2px solid transparent;
+  user-select: none;
+  color: var(--text-secondary);
+  align-items: center;
+}
+.file-tab:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-primary);
+}
+.file-tab.active {
+  font-weight: 500;
+  border-bottom-color: var(--accent-blue);
+  color: var(--text-primary);
+}
+.file-tab-content {
+  gap: 6px;
+  display: flex;
+  align-items: center;
+}
+.file-tab-name {
+  max-width: 150px;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-sm);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.file-tab-close {
+  background-color: transparent;
+  border-radius: 50%;
+  align-items: center;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  transition: all var(--transition-slow);
+  width: var(--width-xs);
+  border: none;
+  justify-content: center;
+  height: var(--width-xs);
+  line-height: 1;
+  display: flex;
+  color: var(--text-secondary);
+}
+.file-tab-close:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-primary);
+}
+.file-tab-add {
+  background-color: transparent;
+  border-radius: 6px;
+  align-items: center;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 8px 12px;
+  transition: all var(--transition-slow);
+  border: none;
+  justify-content: center;
+  line-height: 1;
+  display: flex;
+  color: var(--text-secondary);
+}
+.file-tab-add:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-primary);
+}
+.file-editor {
+  height: calc(100vh - 20px);
+  margin: 0;
+  min-width: var(--editor-width);
+  padding: 0;
+  width: 100%;
+}
+.new-cell-menu {
+  justify-content: center;
+  height: 0.5rem;
+  padding-left: 0;
+  width: 100%;
+  display: flex;
+  position: relative;
+  align-items: center;
+}
+.new-cell-plus {
+  font-weight: 1000;
+  position: absolute;
+  left: -1rem;
+  align-items: center;
+  font-size: 1.2em;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  opacity: 0.3;
+  transform: translate(0, -50%);
+  justify-content: center;
+  display: flex;
+  top: 0;
+}
+.new-cell-menu:hover .new-cell-plus {
+  opacity: 1;
+}
+.new-cell-buttons {
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  opacity: 0;
+  display: flex;
+  padding: 4px 4px;
+  left: 0;
+  position: absolute;
+  z-index: var(--z-modal);
+  transform: translate(0, -50%);
+  top: 0;
+}
+.new-cell-menu:hover .new-cell-buttons {
+  opacity: 1;
+  visibility: visible;
+}
+.popup-overlay {
+  justify-content: center;
+  height: 100vh;
+  top: 0;
+  width: 100vw;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  left: 0;
+  position: fixed;
+  z-index: var(--z-popup);
+  align-items: center;
+}
+.popup-content {
+  background-color: var(--bg-primary);
+  overflow: auto;
+  position: relative;
+  border-radius: var(--border-radius-large);
+  box-shadow: var(--shadow-soft);
+  padding: 16px;
+  width: fit-content;
+  border: 1px solid var(--border-primary);
+  height: fit-content;
+  margin: 20px;
+  max-height: 90vh;
+  max-width: 90vw;
+  color: var(--text-primary);
+}
+.popup-close-button {
+  right: 4px;
+  position: absolute;
+  z-index: var(--z-popup-close);
+  border-radius: 50%;
+  align-items: center;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px;
+  background: none;
+  transition: all var(--transition-slow);
+  width: var(--width-sm);
+  border: none;
+  justify-content: center;
+  height: var(--width-sm);
+  line-height: 1;
+  display: flex;
+  color: var(--text-secondary);
+  top: 4px;
+}
+.popup-close-button:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-primary);
+}
+.book-main-menu {
+  width: 100%;
+  display: flex;
+  position: relative;
+  flex-direction: row;
+  justify-content: center;
+}
+.book-main-menu .file-tabs-container {
+  border-bottom: none;
+  justify-content: center;
+}
+.book-menu-container {
+  top: 0;
+  padding: var(--spacing-sm) 0;
+  background-color: var(--bg-primary);
+  display: flex;
+  position: sticky;
+  width: 100%;
+  z-index: var(--z-menu);
+  flex-direction: column;
+  align-items: center;
+}
+.book-content {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  flex-direction: row;
+}
+.book-cells {
+  width: fit-content;
+  padding-bottom: 200px;
+}
+.book-cells-area {
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: grid;
+  width: 100%;
+  -webkit-overflow-scrolling: touch;
+  place-items: center;
+}
+.book-main-content {
+  overflow: hidden;
+}
+.book-document {
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+}
+.book-wrapper {
+  height: 100vh;
+  overflow: hidden;
+}
+.book-bottom-panel {
+  right: 0;
+  bottom: 0;
+  position: fixed;
+  left: 0;
+  z-index: var(--z-modal);
+}
+.sidebar-main-container {
+  right: 0;
+  pointer-events: none;
+  display: flex;
+  position: fixed;
+  z-index: var(--z-sidebar);
+}
+.sidebar-main-container.vertical {
+  top: 50%;
+  height: fit-content;
+  transform: translateY(-50%);
+  max-height: 90vh;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+.sidebar-main-container.horizontal {
+  right: 0;
+  bottom: 0;
+  height: auto;
+  width: 100%;
+  display: flex;
+  position: relative;
+  left: 0;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+}
+.sidebar-content-container {
+  transition: width 0.3s ease, opacity 0.3s ease;
+  pointer-events: auto;
+  overflow: hidden;
+}
+.sidebar-content-container.vertical {
+  border-left: 1px solid var(--border-primary);
+  height: fit-content;
+  box-shadow: -var(--spacing-xs) 0 var(--spacing-sm) 0 var(--shadow-color-soft);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px 0 0 8px;
+}
+.sidebar-content-container.collapsed {
+  opacity: 0;
+  width: 0;
+  visibility: hidden;
+}
+.sidebar-content-container.expanded {
+  opacity: 1;
+  visibility: visible;
+}
+.sidebar-content-container.vertical.expanded {
+  width: var(--sidebar-width, 400px);
+}
+.sidebar-content-container.horizontal.expanded {
+  height: var(--sidebar-height, 300px);
+  opacity: 1;
+  visibility: visible;
+}
+.sidebar-content-container.horizontal {
+  border-top: 1px solid var(--border-primary);
+  transition: height 0.3s ease, opacity 0.3s ease;
+  opacity: 1;
+  overflow: hidden;
+  width: 100%;
+  visibility: visible;
+}
+.sidebar-content-container.horizontal.collapsed {
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.sidebar-tabs.horizontal {
+  border-top: 1px solid var(--border-primary);
+  height: auto;
+  padding: var(--spacing-xs);
+  background-color: var(--bg-primary);
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  justify-content: center;
+}
+.sidebar-tabs {
+  border-left: 1px solid var(--border-primary);
+  flex-direction: column;
+  border-radius: 0 8px 8px 0;
+  align-items: center;
+  width: 48px;
+  flex-shrink: 0;
+  height: fit-content;
+  padding-top: var(--spacing-sm);
+  gap: var(--spacing-xs);
+  pointer-events: auto;
+  display: flex;
+}
+.sidebar-tab {
+  position: relative;
+}
+.sidebar-tab.active::before {
+  top: 50%;
+  height: 18px;
+  content: '';
+  width: 3px;
+  background-color: var(--accent-blue);
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  border-radius: 0 3px 3px 0;
+}
+.sidebar-toggle-button {
+  background-color: transparent;
+  border-radius: var(--spacing-xs);
+  margin-bottom: var(--spacing-sm);
+  align-items: center;
+  cursor: pointer;
+  margin-top: auto;
+  transition: all var(--transition-slow);
+  width: var(--width-md);
+  border: none;
+  justify-content: center;
+  height: var(--width-md);
+  display: flex;
+  color: var(--icon-color);
+}
+.sidebar-toggle-button:hover {
+  background-color: var(--hover-bg);
+  color: var(--icon-hover-color);
+}
+.sidebar-toggle-button.hidden {
+  display: none;
+}
+.sidebar-content {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+  position: relative;
+  width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.sidebar-content-container.vertical .sidebar-content {
+  height: fit-content;
+  min-height: 200px;
+  overflow-y: visible;
+}
+.sidebar-widget-content {
+  height: fit-content;
+  width: 100%;
+}
+.sidebar-widget-content.hide {
+  display: none;
+}
+.sidebar-widget-content.show {
+  display: block;
+}
+.sidebar-resize-handle {
+  transition: background-color 0.2s ease;
+  background-color: transparent;
+  position: absolute;
+  z-index: var(--z-dropdown);
+}
+.sidebar-resize-handle:hover {
+  opacity: 0.5;
+  background-color: var(--accent-blue);
+}
+.sidebar-resize-handle.vertical {
+  bottom: 0;
+  cursor: ew-resize;
+  width: 4px;
+  left: 0;
+  top: 0;
+}
+.sidebar-resize-handle.horizontal {
+  right: 0;
+  height: 4px;
+  cursor: ns-resize;
+  left: 0;
+  top: 0;
+}
+.bonitobook-button {
+  font-weight: 500;
+  background-color: var(--bg-primary);
+  border-radius: var(--spacing-xs);
+  align-items: center;
+  box-shadow: var(--shadow-button);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  min-width: 80px;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  transition: all var(--transition-slow);
+  border: 1px solid var(--border-secondary);
+  justify-content: center;
+  display: inline-flex;
+  color: var(--text-primary);
+}
+.bonitobook-button:hover {
+  background-color: var(--hover-bg);
+  border-color: var(--accent-blue);
+}
+.bonitobook-button:focus {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+  border-color: var(--accent-blue);
+}
+.bonitobook-button:active {
+  box-shadow: 0 var(--spacing-xs) var(--spacing-sm) 0 var(--shadow-color-button);
+  transform: translateY(1px);
+}
+.bonitobook-input {
+  transition: all var(--transition-slow);
+  font-size: var(--font-size-base);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--bg-primary);
+  width: 100%;
+  border: 1px solid var(--border-secondary);
+  outline: none;
+  color: var(--text-primary);
+  border-radius: var(--spacing-xs);
+}
+.bonitobook-input:hover {
+  border-color: var(--accent-blue);
+}
+.bonitobook-input:focus {
+  box-shadow: var(--shadow-focus);
+  border-color: var(--accent-blue);
+}
+.bonitobook-input:disabled {
+  cursor: not-allowed;
+  background-color: var(--hover-bg);
+  color: var(--text-secondary);
+}
+.bonitobook-checkbox {
+  position: relative;
+  border-radius: var(--spacing-xxs);
+  cursor: pointer;
+  appearance: none;
+  transition: all var(--transition-slow);
+  -webkit-appearance: none;
+  width: var(--width-xs);
+  border: 1px solid var(--border-secondary);
+  flex-shrink: 0;
+  height: var(--width-xs);
+  margin: 0 var(--spacing-sm) 0 0;
+  -moz-appearance: none;
+}
+.bonitobook-checkbox:hover {
+  border-color: var(--accent-blue);
+}
+.bonitobook-checkbox:focus {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+  border-color: var(--accent-blue);
+}
+.bonitobook-checkbox:checked {
+  background-color: var(--accent-blue);
+  border-color: var(--accent-blue);
+}
+.bonitobook-checkbox:checked::after {
+  content: "✓";
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  position: absolute;
+  left: 50%;
+  color: white;
+  transform: translate(-50%, -50%);
+  top: 50%;
+}
+.bonitobook-dropdown {
+  background-repeat: no-repeat;
+  background-color: var(--bg-primary);
+  border-radius: var(--spacing-xs);
+  background-size: var(--spacing-md);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  padding: var(--spacing-sm) var(--spacing-md);
+  outline: none;
+  appearance: none;
+  transition: all var(--transition-slow);
+  -webkit-appearance: none;
+  padding-right: 36px;
+  width: 100%;
+  border: 1px solid var(--border-secondary);
+  background-position: right var(--spacing-md) center;
+  -moz-appearance: none;
+  color: var(--text-primary);
+}
+.bonitobook-dropdown:hover {
+  border-color: var(--accent-blue);
+}
+.bonitobook-dropdown:focus {
+  box-shadow: var(--shadow-focus);
+  border-color: var(--accent-blue);
+}
+.bonitobook-card {
+  margin: var(--spacing-sm);
+  box-shadow: var(--shadow-soft);
+  padding: var(--spacing-sm);
+  background-color: var(--bg-primary);
+  overflow: hidden;
+  border: 1px solid var(--border-secondary);
+  color: var(--text-primary);
+  border-radius: var(--spacing-sm);
+}
+.bonitobook-slider {
+  height: 6px;
+  transition: all 0.2s ease;
+  -webkit-appearance: none;
+  cursor: pointer;
+  width: 100%;
+  outline: none;
+  appearance: none;
+  -moz-appearance: none;
+  background: var(--border-secondary);
+  border-radius: var(--spacing-xxs);
+}
+.bonitobook-slider::-webkit-slider-thumb {
+  border-radius: 50%;
+  box-shadow: 0 var(--spacing-xxs) var(--spacing-xxs) 0 var(--shadow-color-button);
+  cursor: pointer;
+  appearance: none;
+  background: var(--accent-blue);
+  transition: all 0.2s ease;
+  -webkit-appearance: none;
+  width: var(--width-sm);
+  border: 1px solid var(--bg-primary);
+  height: var(--width-sm);
+  -moz-appearance: none;
+}
+.bonitobook-slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 var(--spacing-xxs) var(--spacing-xs) 0 var(--shadow-color-button);
+  transform: scale(1.1);
+}
+.bonitobook-slider::-moz-range-thumb {
+  height: var(--width-sm);
+  box-shadow: 0 var(--spacing-xxs) 6px 0 var(--shadow-color-button);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  width: var(--width-sm);
+  border: 2px solid var(--bg-primary);
+  background: var(--accent-blue);
+  border-radius: 50%;
+}
+.bonitobook-slider::-moz-range-track {
+  height: 6px;
+  width: 100%;
+  border: none;
+  background: var(--border-secondary);
+  border-radius: var(--spacing-xxs);
+}
+.bonitobook-slider:focus {
+  outline: none;
+}
+.bonitobook-slider:focus::-webkit-slider-thumb {
+  box-shadow: var(--shadow-focus), 0 var(--spacing-xxs) 6px 0 var(--shadow-color-button);
+}
+.manipulate-container {
+  margin: var(--spacing-lg) 0;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  display: flex;
+  border: 1px solid var(--border-primary);
+  flex-direction: column;
+  border-radius: var(--spacing-sm);
+}
+.manipulate-controls {
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+}
+.manipulate-control-row {
+  gap: var(--spacing-md);
+  display: flex;
+  align-items: center;
+}
+.manipulate-label {
+  font-weight: 500;
+  text-align: left;
+  font-size: var(--font-size-sm);
+  min-width: 120px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+.manipulate-widget {
+  flex: 1;
+  min-width: 0;
+}
+.manipulate-output {
+  border-radius: var(--spacing-xs);
+  justify-content: center;
+  min-height: 100px;
+  padding: var(--spacing-md);
+  display: flex;
+  align-items: center;
+}
+.book-spinner {
+  animation: spinner-stripes 1.5s linear infinite;
+  overflow: hidden;
+  position: relative;
+  border-radius: 4px;
+  background-size: 40px 100%;
+  box-shadow: 0 0 var(--spacing-sm) 0 var(--shadow-color-soft);
+  background: repeating-linear-gradient(45deg, var(--accent-blue) 0px, var(--accent-blue) 10px, var(--border-primary) 10px, var(--border-primary) 20px);
+  width: 100%;
+  height: 8px;
+  pointer-events: none;
+  display: block;
+}
+@keyframes spinner-stripes {
+  100% {
+    background-position: 40px 0;
+  }
+  0% {
+    background-position: 0 0;
+  }
+}
+.book-spinner.hidden {
+  opacity: 0;
+}
+.interactive-error-widget {
+  margin: var(--spacing-sm) 0;
+  box-shadow: 0 var(--spacing-xxs) var(--spacing-sm) 0 var(--shadow-color-soft);
+  padding: var(--spacing-lg);
+  border: 1px solid #dc3545;
+  border-radius: var(--spacing-sm);
+}
+.interactive-error-widget h4 {
+  margin: 0 0 var(--spacing-sm) 0;
+  font-weight: 600;
+  font-size: 1.1em;
+  color: #dc3545;
+}
+.interactive-error-widget pre {
+  font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace;
+  white-space: pre-wrap;
+  margin: var(--spacing-sm) 0;
+  font-size: var(--font-size-sm);
+  word-wrap: break-word;
+  line-height: 1.4;
+  padding: var(--spacing-md);
+  border: 1px solid rgba(220, 53, 69, 0.2);
+  border-radius: var(--spacing-xs);
+}
+.interactive-error-widget .collapsible-content > div > div {
+  font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace;
+  border-left: 3px solid var(--border-primary);
+  margin: 2px 0;
+  transition: background-color 0.2s ease;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  padding: 4px 8px;
+  border-radius: 0 4px 4px 0;
+}
+.error-file-link {
+  font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, Courier, monospace;
+  transition: all var(--transition-slow);
+  cursor: pointer;
+  padding: 1px 3px;
+  text-decoration: none;
+  color: var(--accent-blue);
+  border-radius: 3px;
+}
+.error-file-link:hover {
+  text-decoration: underline;
+  background-color: rgba(3, 102, 214, 0.1);
+}
+.interactive-error-widget span[style*='font-weight: bold'] {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+@media (max-width: 768px) {
+  :root {
+    --editor-width: 95vw;
+  }
+}
+@media (max-width: 480px) {
+  :root {
+    --border-radius-large: 3px;
+    --border-radius-small: 2px;
+  }
+  .markdown-body {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  .new-cell-buttons {
+    left: -0.5rem;
+  }
+  .new-cell-plus {
+    left: -0.5rem;
+  }
+}
+</style></div><div data-jscall-id="7"><script data-jscall-id="8" type="module">Bonito.init_session("a7250d38-f8c1-4b7a-b0d5-969a08b4628d", null, "sub", false);
+</script><span data-jscall-id="2"></span></div></div></div><div data-jscall-id="9"><div data-jscall-id="10" class=" style_9" style=""><div data-jscall-id="11" class=" style_8" style=""><div data-jscall-id="12"><div data-jscall-id="13" class="book-main-menu"><div data-jscall-id="14" class="saving small-menu-bar"><img data-jscall-id="15" src="bonito/svg/save3176540142350900379.svg" class="codicon  style_4" style="" /><div data-jscall-id="16" class="small-button" onclick=""><img data-jscall-id="17" src="bonito/svg/markdown13828436000741245850.svg" class="codicon  style_4" style="" /></div><div data-jscall-id="18" class="small-button" onclick=""><img data-jscall-id="19" src="bonito/svg/file-pdf1740500752613821882.svg" class="codicon  style_4" style="" /></div></div></div><div data-jscall-id="20" id="984d3e6c-1d25-419b-a475-5478cb36b04f" class="cell-editor-container editor-collapsed"><div data-jscall-id="21" id="984d3e6c-1d25-419b-a475-5478cb36b04f-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="22" class=" style_7" style=""><div data-jscall-id="23" id="984d3e6c-1d25-419b-a475-5478cb36b04f-hover" class="hover-buttons"><button data-jscall-id="24" class="small-button toggle-button" onclick=""><img data-jscall-id="25" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="26" class="small-button toggle-button" onclick=""><img data-jscall-id="27" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="28" class="small-button toggle-button active" onclick=""><img data-jscall-id="29" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="30" class="small-button" onclick=""><img data-jscall-id="31" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="32" id="984d3e6c-1d25-419b-a475-5478cb36b04f-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="33"><div data-jscall-id="34" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="36"><div data-jscall-id="37" class="cell-logging hide-horizontal"><span data-jscall-id="38"></span></div></div><img data-jscall-id="39" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="40" tabindex="0"><div data-jscall-id="35" class="cell-output cell-output-markdown "><div data-jscall-id="51"><div data-jscall-id="subsession-application-dom" id="1a1cb28a-b64b-42dd-9cdb-4a13e183f805" class="bonito-fragment"><div data-jscall-id="52"><style data-jscall-id="53"></style></div><div data-jscall-id="54"><script data-jscall-id="55" type="module">Bonito.init_session("1a1cb28a-b64b-42dd-9cdb-4a13e183f805", null, "sub", false);
+</script><span data-jscall-id="41"><div data-jscall-id="42" class="markdown-body"><h1 data-jscall-id="43" id="">TLAS Hit Testing: <code data-jscall-id="44">closest_hit</code> vs <code data-jscall-id="45">any_hit</code></h1><p data-jscall-id="46">This document tests and visualizes the difference between <code data-jscall-id="47">closest_hit</code> and <code data-jscall-id="48">any_hit</code> functions in the TLAS implementation using the <code data-jscall-id="49">trace_rays</code> API.</p><h2 data-jscall-id="50" id="Test Setup">Test Setup</h2></div></span></div></div></div></div></div></div><div data-jscall-id="56" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="57" id="aa26584e-72f8-4596-8e31-a44ced046306" class="cell-editor-container"><div data-jscall-id="58" id="aa26584e-72f8-4596-8e31-a44ced046306-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="59" class=" style_7" style=""><div data-jscall-id="60" id="aa26584e-72f8-4596-8e31-a44ced046306-hover" class="hover-buttons"><button data-jscall-id="61" class="small-button toggle-button active" onclick=""><img data-jscall-id="62" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="63" class="small-button toggle-button" onclick=""><img data-jscall-id="64" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="65" class="small-button toggle-button active" onclick=""><img data-jscall-id="66" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="67" class="small-button" onclick=""><img data-jscall-id="68" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="69" id="aa26584e-72f8-4596-8e31-a44ced046306-card-content" class="cell-editor " style="position: relative;"><div data-jscall-id="70"><div data-jscall-id="71" class="monaco-editor-div language-julia"></div></div><div data-jscall-id="73"><div data-jscall-id="74" class="cell-logging hide-horizontal"><span data-jscall-id="75"></span></div></div><img data-jscall-id="76" src="bonito/svg/julia-logo8054366999792083566.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="77" tabindex="0"><div data-jscall-id="72" class="cell-output cell-output-julia "><div data-jscall-id="79"><div data-jscall-id="subsession-application-dom" id="25762893-4cae-4806-930d-4722d61b184c" class="bonito-fragment"><div data-jscall-id="80"><style data-jscall-id="81"></style></div><div data-jscall-id="82"><script data-jscall-id="83" type="module">Bonito.init_session("25762893-4cae-4806-930d-4722d61b184c", null, "sub", false);
+</script><span data-jscall-id="78"><span data-jscall-id="84" class="text-plain" style="white-space: pre-wrap">TLAS&#123;KernelAbstractions.POCL.POCLKernels.POCLBackend&#125;&#40;KernelAbstractions.POCL.POCLKernels.POCLBackend&#40;&#41;, BVHNode2&#91;BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 0.0&#93;, Float32&#91;0.99766874, 0.99534297, 2.0&#93;, Float32&#91;-0.98837644, -0.99534297, 2.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;, 0x00000003, 0x00000002, 0xffffffff&#41;, BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 2.0&#93;, Float32&#91;0.99766874, 0.99534297, 4.0&#93;, Float32&#91;-0.98837644, -0.99534297, 4.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;, 0x00000004, 0x00000005, 0x00000001&#41;, BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 0.0&#93;, Float32&#91;0.99766874, 0.99534297, 2.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x00000002, 0x00000001&#41;, BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 2.0&#93;, Float32&#91;0.99766874, 0.99534297, 4.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x00000001, 0x00000002&#41;, BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 4.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x00000000, 0x00000002&#41;&#93;, InstanceDescriptor&#91;InstanceDescriptor&#40;0x00000001, 0x00000000, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0&#93;, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; -0.0 -0.0 -0.0&#93;, 0x00000000, 0x000000ff&#41;, InstanceDescriptor&#40;0x00000002, 0x00000000, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0&#93;, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; -0.0 -0.0 -0.0&#93;, 0x00000000, 0x000000ff&#41;, InstanceDescriptor&#40;0x00000003, 0x00000000, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0&#93;, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; -0.0 -0.0 -0.0&#93;, 0x00000000, 0x000000ff&#41;&#93;, BLAS&#123;KernelAbstractions.POCL.CLDeviceVector&#123;BVHNode2, 1&#125;, KernelAbstractions.POCL.CLDeviceVector&#123;Triangle&#123;UInt32&#125;, 1&#125;&#125;&#91;BLAS&#123;KernelAbstractions.POCL.CLDeviceVector&#123;BVHNode2, 1&#125;, KernelAbstractions.POCL.CLDeviceVector&#123;Triangle&#123;UInt32&#125;, 1&#125;&#125;&#40;2023-element device array at Core.LLVMPtr&#123;BVHNode2, 1&#125;&#40;0x000000002cf9c6c0&#41;, 1012-element device array at Core.LLVMPtr&#123;Triangle&#123;UInt32&#125;, 1&#125;&#40;0x000000002f1fee40&#41;, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 4.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;&#41;&#41;, BLAS&#123;KernelAbstractions.POCL.CLDeviceVector&#123;BVHNode2, 1&#125;, KernelAbstractions.POCL.CLDeviceVector&#123;Triangle&#123;UInt32&#125;, 1&#125;&#125;&#40;2023-element device array at Core.LLVMPtr&#123;BVHNode2, 1&#125;&#40;0x000000002dacff80&#41;, 1012-element device array at Core.LLVMPtr&#123;Triangle&#123;UInt32&#125;, 1&#125;&#40;0x00000000316d1200&#41;, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 2.0&#93;, Float32&#91;0.99766874, 0.99534297, 4.0&#93;&#41;&#41;, BLAS&#123;KernelAbstractions.POCL.CLDeviceVector&#123;BVHNode2, 1&#125;, KernelAbstractions.POCL.CLDeviceVector&#123;Triangle&#123;UInt32&#125;, 1&#125;&#125;&#40;2023-element device array at Core.LLVMPtr&#123;BVHNode2, 1&#125;&#40;0x0000000031e00780&#41;, 1012-element device array at Core.LLVMPtr&#123;Triangle&#123;UInt32&#125;, 1&#125;&#40;0x0000000031db3840&#41;, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 0.0&#93;, Float32&#91;0.99766874, 0.99534297, 2.0&#93;&#41;&#41;&#93;, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 0.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;&#41;, Dict&#123;TLASHandle, UnitRange&#123;Int64&#125;&#125;&#40;TLASHandle&#40;0x00000001&#41; &#61;&#62; 1:1, TLASHandle&#40;0x00000002&#41; &#61;&#62; 2:2, TLASHandle&#40;0x00000003&#41; &#61;&#62; 3:3&#41;, Set&#123;TLASHandle&#125;&#40;&#41;, Dict&#123;TLASHandle, AbstractVector&#123;InstanceRecord&#125;&#125;&#40;TLASHandle&#40;0x00000001&#41; &#61;&#62; &#91;InstanceRecord&#40;Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0&#93;, 0x00000000, 0x000000ff&#41;&#93;, TLASHandle&#40;0x00000002&#41; &#61;&#62; &#91;InstanceRecord&#40;Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0&#93;, 0x00000000, 0x000000ff&#41;&#93;, TLASHandle&#40;0x00000003&#41; &#61;&#62; &#91;InstanceRecord&#40;Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0&#93;, 0x00000000, 0x000000ff&#41;&#93;&#41;, Raycore.BLASArrays&#91;Raycore.BLASArrays&#40;BVHNode2&#91;BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 4.0&#93;, Float32&#91;0.0, 0.99534297, 6.0&#93;, Float32&#91;-0.06808332, -0.99534297, 4.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;, 0x000001e4, 0x000001e5, 0xffffffff&#41;, BVHNode2&#40;Float32&#91;-0.6337328, -0.6674398, 4.3174467&#93;, Float32&#91;-0.42145872, -0.46122175, 4.42332&#93;, Float32&#91;-0.6887426, -0.6674398, 4.42332&#93;, Float32&#91;-0.47113046, -0.5155799, 4.539935&#93;, 0x00000003, 0x000003f7, 0x00000004&#41;, BVHNode2&#40;Float32&#91;-0.6337328, -0.6674398, 4.3174467&#93;, Float32&#91;-0.42145872, -0.5155799, 4.42332&#93;, Float32&#91;-0.6337328, -0.597071, 4.3174467&#93;, Float32&#91;-0.42145872, -0.46122175, 4.42332&#93;, 0x000003f5, 0x000003f6, 0x00000002&#41;, BVHNode2&#40;Float32&#91;-0.6887426, -0.7253755, 4.42332&#93;, Float32&#91;-0.47113046, -0.56033367, 4.539935&#93;, Float32&#91;-0.6887426, -0.6674398, 4.3174467&#93;, Float32&#91;-0.42145872, -0.46122175, 4.539935&#93;, 0x000003f4, 0x00000002, 0x0000000d&#41;, BVHNode2&#40;Float32&#91;-0.9150731, -0.62961674, 4.6651206&#93;, Float32&#91;-0.73092246, -0.39006817, 4.9317575&#93;, Float32&#91;-0.77390295, -0.8150653, 4.539935&#93;, Float32&#91;-0.51202595, -0.56033367, 4.9317575&#93;, 0x00000007, 0x00000008, 0x0000000d&#41;, BVHNode2&#40;Float32&#91;-0.9150731, -0.62961674, 4.796544&#93;, Float32&#91;-0.75948656, -0.39747232, 4.9317575&#93;, Float32&#91;-0.9150731, -0.61788815, 4.796544&#93;, Float32&#91;-0.75948656, -0.39006817, 4.9317575&#93;, 0x000003f9, 0x000003fa, 0x00000007&#41;, BVHNode2&#40;Float32&#91;-0.898027, -0.61788815, 4.6651206&#93;, Float32&#91;-0.73092246, -0.39006817, 4.796544&#93;, Float32&#91;-0.9150731, -0.62961674, 4.796544&#93;, Float32&#91;-0.75948656, -0.39006817, 4.9317575&#93;, 0x000003f8, 0x00000006, 0x00000005&#41;, BVHNode2&#40;Float32&#91;-0.75948656, -0.79988223, 4.539935&#93;, Float32&#91;-0.51202595, -0.56033367, 4.796544&#93;, Float32&#91;-0.77390295, -0.8150653, 4.796544&#93;, Float32&#91;-0.5646185, -0.61788815, 4.9317575&#93;, 0x0000000b, 0x0000000c, 0x00000005&#41;, BVHNode2&#40;Float32&#91;-0.73092246, -0.7697988, 4.539935&#93;, Float32&#91;-0.51202595, -0.5946495, 4.6651206&#93;, Float32&#91;-0.73092246, -0.7253755, 4.539935&#93;, Float32&#91;-0.51202595, -0.56033367, 4.6651206&#93;, 0x000003fb, 0x000003fc, 0x0000000b&#41;, BVHNode2&#40;Float32&#91;-0.75948656, -0.79988223, 4.6651206&#93;, Float32&#91;-0.54338336, -0.61788815, 4.796544&#93;, Float32&#91;-0.75948656, -0.7697988, 4.6651206&#93;, Float32&#91;-0.54338336, -0.5946495, 4.796544&#93;, 0x000003fd, 0x000003fe, 0x0000000b&#41;  …  BVHNode2&#40;Float32&#91;0.6431432, 0.68863815, 5.3348794&#93;, Float32&#91;0.45044234, 0.8693143, 5.203456&#93;, Float32&#91;0.4335013, 0.83661956, 5.3348794&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003eb, 0x000003eb&#41;, BVHNode2&#40;Float32&#91;0.6431432, 0.68863815, 5.3348794&#93;, Float32&#91;0.6682769, 0.7155499, 5.203456&#93;, Float32&#91;0.45044234, 0.8693143, 5.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ec, 0x000003eb&#41;, BVHNode2&#40;Float32&#91;0.83654845, 0.5087164, 5.203456&#93;, Float32&#91;0.68096197, 0.72913224, 5.0682425&#93;, Float32&#91;0.6682769, 0.7155499, 5.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ed, 0x000003ee&#41;, BVHNode2&#40;Float32&#91;0.83654845, 0.5087164, 5.203456&#93;, Float32&#91;0.85242754, 0.51837265, 5.0682425&#93;, Float32&#91;0.68096197, 0.72913224, 5.0682425&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ee, 0x000003ee&#41;, BVHNode2&#40;Float32&#91;0.85242754, 0.51837265, 5.0682425&#93;, Float32&#91;0.85242754, 0.51837265, 4.9317575&#93;, Float32&#91;0.68096197, 0.72913224, 4.9317575&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ef, 0x000003ef&#41;, BVHNode2&#40;Float32&#91;0.85242754, 0.51837265, 5.0682425&#93;, Float32&#91;0.68096197, 0.72913224, 4.9317575&#93;, Float32&#91;0.68096197, 0.72913224, 5.0682425&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f0, 0x000003ef&#41;, BVHNode2&#40;Float32&#91;0.805086, 0.48958364, 5.3348794&#93;, Float32&#91;0.83654845, 0.5087164, 5.203456&#93;, Float32&#91;0.6682769, 0.7155499, 5.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f1, 0x000003ed&#41;, BVHNode2&#40;Float32&#91;0.55762535, 0.597071, 5.57668&#93;, Float32&#91;0.60602885, 0.6488984, 5.460065&#93;, Float32&#91;0.40848494, 0.78834015, 5.460065&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f2, 0x000003f2&#41;, BVHNode2&#40;Float32&#91;0.69803494, 0.42448443, 5.57668&#93;, Float32&#91;0.60602885, 0.6488984, 5.460065&#93;, Float32&#91;0.55762535, 0.597071, 5.57668&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f3, 0x000003f3&#41;, BVHNode2&#40;Float32&#91;0.69803494, 0.42448443, 5.57668&#93;, Float32&#91;0.75862634, 0.46133092, 5.460065&#93;, Float32&#91;0.60602885, 0.6488984, 5.460065&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f4, 0x000003f3&#41;&#93;, Triangle&#123;UInt32&#125;&#91;Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6887426, -0.56033367, 4.539935&#93;, &#91;-0.47113046, -0.6674398, 4.42332&#93;, &#91;-0.51202595, -0.7253755, 4.539935&#93;&#93;, Normal3f&#91;&#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a4&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6337328, -0.5155799, 4.42332&#93;, &#91;-0.42145872, -0.597071, 4.3174467&#93;, &#91;-0.47113046, -0.6674398, 4.42332&#93;&#93;, Normal3f&#91;&#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.42145872, -0.597071, -0.6825532&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a6&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6337328, -0.5155799, 4.42332&#93;, &#91;-0.5669177, -0.46122175, 4.3174467&#93;, &#91;-0.42145872, -0.597071, 4.3174467&#93;&#93;, Normal3f&#91;&#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.5669177, -0.46122175, -0.6825532&#93;, &#91;-0.42145872, -0.597071, -0.6825532&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a5&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6887426, -0.56033367, 4.539935&#93;, &#91;-0.6337328, -0.5155799, 4.42332&#93;, &#91;-0.47113046, -0.6674398, 4.42332&#93;&#93;, Normal3f&#91;&#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a3&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.898027, -0.39006817, 4.796544&#93;, &#91;-0.73092246, -0.5946495, 4.6651206&#93;, &#91;-0.75948656, -0.61788815, 4.796544&#93;&#93;, Normal3f&#91;&#91;-0.898027, -0.39006817, -0.20345601&#93;, &#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000272&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.9150731, -0.39747232, 4.9317575&#93;, &#91;-0.75948656, -0.61788815, 4.796544&#93;, &#91;-0.77390295, -0.62961674, 4.9317575&#93;&#93;, Normal3f&#91;&#91;-0.9150731, -0.39747232, -0.068242416&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;, &#91;-0.77390295, -0.62961674, -0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000270&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.9150731, -0.39747232, 4.9317575&#93;, &#91;-0.898027, -0.39006817, 4.796544&#93;, &#91;-0.75948656, -0.61788815, 4.796544&#93;&#93;, Normal3f&#91;&#91;-0.9150731, -0.39747232, -0.068242416&#93;, &#91;-0.898027, -0.39006817, -0.20345601&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000026f&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.73092246, -0.5946495, 4.6651206&#93;, &#91;-0.51202595, -0.7253755, 4.539935&#93;, &#91;-0.54338336, -0.7697988, 4.6651206&#93;&#93;, Normal3f&#91;&#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;, &#91;-0.54338336, -0.7697988, -0.3348796&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a2&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.73092246, -0.5946495, 4.6651206&#93;, &#91;-0.6887426, -0.56033367, 4.539935&#93;, &#91;-0.51202595, -0.7253755, 4.539935&#93;&#93;, Normal3f&#91;&#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a1&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.75948656, -0.61788815, 4.796544&#93;, &#91;-0.54338336, -0.7697988, 4.6651206&#93;, &#91;-0.5646185, -0.79988223, 4.796544&#93;&#93;, Normal3f&#91;&#91;-0.75948656, -0.61788815, -0.20345601&#93;, &#91;-0.54338336, -0.7697988, -0.3348796&#93;, &#91;-0.5646185, -0.79988223, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a0&#41;  …  Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.6431432, 0.68863815, 5.3348794&#93;, &#91;0.45044234, 0.8693143, 5.203456&#93;, &#91;0.4335013, 0.83661956, 5.3348794&#93;&#93;, Normal3f&#91;&#91;0.6431432, 0.68863815, 0.3348796&#93;, &#91;0.45044234, 0.8693143, 0.20345601&#93;, &#91;0.4335013, 0.83661956, 0.3348796&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000009e&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.6431432, 0.68863815, 5.3348794&#93;, &#91;0.6682769, 0.7155499, 5.203456&#93;, &#91;0.45044234, 0.8693143, 5.203456&#93;&#93;, Normal3f&#91;&#91;0.6431432, 0.68863815, 0.3348796&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;, &#91;0.45044234, 0.8693143, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000009d&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.83654845, 0.5087164, 5.203456&#93;, &#91;0.68096197, 0.72913224, 5.0682425&#93;, &#91;0.6682769, 0.7155499, 5.203456&#93;&#93;, Normal3f&#91;&#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000072&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.83654845, 0.5087164, 5.203456&#93;, &#91;0.85242754, 0.51837265, 5.0682425&#93;, &#91;0.68096197, 0.72913224, 5.0682425&#93;&#93;, Normal3f&#91;&#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000071&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.85242754, 0.51837265, 5.0682425&#93;, &#91;0.85242754, 0.51837265, 4.9317575&#93;, &#91;0.68096197, 0.72913224, 4.9317575&#93;&#93;, Normal3f&#91;&#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.85242754, 0.51837265, -0.068242416&#93;, &#91;0.68096197, 0.72913224, -0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000073&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.85242754, 0.51837265, 5.0682425&#93;, &#91;0.68096197, 0.72913224, 4.9317575&#93;, &#91;0.68096197, 0.72913224, 5.0682425&#93;&#93;, Normal3f&#91;&#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.68096197, 0.72913224, -0.068242416&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000074&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.805086, 0.48958364, 5.3348794&#93;, &#91;0.83654845, 0.5087164, 5.203456&#93;, &#91;0.6682769, 0.7155499, 5.203456&#93;&#93;, Normal3f&#91;&#91;0.805086, 0.48958364, 0.3348796&#93;, &#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006f&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.55762535, 0.597071, 5.57668&#93;, &#91;0.60602885, 0.6488984, 5.460065&#93;, &#91;0.40848494, 0.78834015, 5.460065&#93;&#93;, Normal3f&#91;&#91;0.55762535, 0.597071, 0.5766803&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;, &#91;0.40848494, 0.78834015, 0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000099&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.69803494, 0.42448443, 5.57668&#93;, &#91;0.60602885, 0.6488984, 5.460065&#93;, &#91;0.55762535, 0.597071, 5.57668&#93;&#93;, Normal3f&#91;&#91;0.69803494, 0.42448443, 0.5766803&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;, &#91;0.55762535, 0.597071, 0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006c&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.69803494, 0.42448443, 5.57668&#93;, &#91;0.75862634, 0.46133092, 5.460065&#93;, &#91;0.60602885, 0.6488984, 5.460065&#93;&#93;, Normal3f&#91;&#91;0.69803494, 0.42448443, 0.5766803&#93;, &#91;0.75862634, 0.46133092, 0.46006504&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006b&#41;&#93;&#41;, Raycore.BLASArrays&#40;BVHNode2&#91;BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 2.0&#93;, Float32&#91;0.0, 0.99534297, 4.0&#93;, Float32&#91;-0.06808332, -0.99534297, 2.0&#93;, Float32&#91;0.99766874, 0.99534297, 4.0&#93;, 0x000001e4, 0x000001e5, 0xffffffff&#41;, BVHNode2&#40;Float32&#91;-0.6337328, -0.6674398, 2.317447&#93;, Float32&#91;-0.42145872, -0.46122175, 2.4233196&#93;, Float32&#91;-0.6887426, -0.6674398, 2.4233196&#93;, Float32&#91;-0.47113046, -0.5155799, 2.5399349&#93;, 0x00000003, 0x000003f7, 0x00000004&#41;, BVHNode2&#40;Float32&#91;-0.6337328, -0.6674398, 2.317447&#93;, Float32&#91;-0.42145872, -0.5155799, 2.4233196&#93;, Float32&#91;-0.6337328, -0.597071, 2.317447&#93;, Float32&#91;-0.42145872, -0.46122175, 2.4233196&#93;, 0x000003f5, 0x000003f6, 0x00000002&#41;, BVHNode2&#40;Float32&#91;-0.6887426, -0.7253755, 2.4233196&#93;, Float32&#91;-0.47113046, -0.56033367, 2.5399349&#93;, Float32&#91;-0.6887426, -0.6674398, 2.317447&#93;, Float32&#91;-0.42145872, -0.46122175, 2.5399349&#93;, 0x000003f4, 0x00000002, 0x0000000d&#41;, BVHNode2&#40;Float32&#91;-0.9150731, -0.62961674, 2.6651204&#93;, Float32&#91;-0.73092246, -0.39006817, 2.9317577&#93;, Float32&#91;-0.77390295, -0.8150653, 2.5399349&#93;, Float32&#91;-0.51202595, -0.56033367, 2.9317577&#93;, 0x00000007, 0x00000008, 0x0000000d&#41;, BVHNode2&#40;Float32&#91;-0.9150731, -0.62961674, 2.796544&#93;, Float32&#91;-0.75948656, -0.39747232, 2.9317577&#93;, Float32&#91;-0.9150731, -0.61788815, 2.796544&#93;, Float32&#91;-0.75948656, -0.39006817, 2.9317577&#93;, 0x000003f9, 0x000003fa, 0x00000007&#41;, BVHNode2&#40;Float32&#91;-0.898027, -0.61788815, 2.6651204&#93;, Float32&#91;-0.73092246, -0.39006817, 2.796544&#93;, Float32&#91;-0.9150731, -0.62961674, 2.796544&#93;, Float32&#91;-0.75948656, -0.39006817, 2.9317577&#93;, 0x000003f8, 0x00000006, 0x00000005&#41;, BVHNode2&#40;Float32&#91;-0.75948656, -0.79988223, 2.5399349&#93;, Float32&#91;-0.51202595, -0.56033367, 2.796544&#93;, Float32&#91;-0.77390295, -0.8150653, 2.796544&#93;, Float32&#91;-0.5646185, -0.61788815, 2.9317577&#93;, 0x0000000b, 0x0000000c, 0x00000005&#41;, BVHNode2&#40;Float32&#91;-0.73092246, -0.7697988, 2.5399349&#93;, Float32&#91;-0.51202595, -0.5946495, 2.6651204&#93;, Float32&#91;-0.73092246, -0.7253755, 2.5399349&#93;, Float32&#91;-0.51202595, -0.56033367, 2.6651204&#93;, 0x000003fb, 0x000003fc, 0x0000000b&#41;, BVHNode2&#40;Float32&#91;-0.75948656, -0.79988223, 2.6651204&#93;, Float32&#91;-0.54338336, -0.61788815, 2.796544&#93;, Float32&#91;-0.75948656, -0.7697988, 2.6651204&#93;, Float32&#91;-0.54338336, -0.5946495, 2.796544&#93;, 0x000003fd, 0x000003fe, 0x0000000b&#41;  …  BVHNode2&#40;Float32&#91;0.6431432, 0.68863815, 3.3348796&#93;, Float32&#91;0.45044234, 0.8693143, 3.203456&#93;, Float32&#91;0.4335013, 0.83661956, 3.3348796&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003eb, 0x000003eb&#41;, BVHNode2&#40;Float32&#91;0.6431432, 0.68863815, 3.3348796&#93;, Float32&#91;0.6682769, 0.7155499, 3.203456&#93;, Float32&#91;0.45044234, 0.8693143, 3.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ec, 0x000003eb&#41;, BVHNode2&#40;Float32&#91;0.83654845, 0.5087164, 3.203456&#93;, Float32&#91;0.68096197, 0.72913224, 3.0682423&#93;, Float32&#91;0.6682769, 0.7155499, 3.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ed, 0x000003ee&#41;, BVHNode2&#40;Float32&#91;0.83654845, 0.5087164, 3.203456&#93;, Float32&#91;0.85242754, 0.51837265, 3.0682423&#93;, Float32&#91;0.68096197, 0.72913224, 3.0682423&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ee, 0x000003ee&#41;, BVHNode2&#40;Float32&#91;0.85242754, 0.51837265, 3.0682423&#93;, Float32&#91;0.85242754, 0.51837265, 2.9317577&#93;, Float32&#91;0.68096197, 0.72913224, 2.9317577&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ef, 0x000003ef&#41;, BVHNode2&#40;Float32&#91;0.85242754, 0.51837265, 3.0682423&#93;, Float32&#91;0.68096197, 0.72913224, 2.9317577&#93;, Float32&#91;0.68096197, 0.72913224, 3.0682423&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f0, 0x000003ef&#41;, BVHNode2&#40;Float32&#91;0.805086, 0.48958364, 3.3348796&#93;, Float32&#91;0.83654845, 0.5087164, 3.203456&#93;, Float32&#91;0.6682769, 0.7155499, 3.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f1, 0x000003ed&#41;, BVHNode2&#40;Float32&#91;0.55762535, 0.597071, 3.5766804&#93;, Float32&#91;0.60602885, 0.6488984, 3.4600651&#93;, Float32&#91;0.40848494, 0.78834015, 3.4600651&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f2, 0x000003f2&#41;, BVHNode2&#40;Float32&#91;0.69803494, 0.42448443, 3.5766804&#93;, Float32&#91;0.60602885, 0.6488984, 3.4600651&#93;, Float32&#91;0.55762535, 0.597071, 3.5766804&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f3, 0x000003f3&#41;, BVHNode2&#40;Float32&#91;0.69803494, 0.42448443, 3.5766804&#93;, Float32&#91;0.75862634, 0.46133092, 3.4600651&#93;, Float32&#91;0.60602885, 0.6488984, 3.4600651&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f4, 0x000003f3&#41;&#93;, Triangle&#123;UInt32&#125;&#91;Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6887426, -0.56033367, 2.5399349&#93;, &#91;-0.47113046, -0.6674398, 2.4233196&#93;, &#91;-0.51202595, -0.7253755, 2.5399349&#93;&#93;, Normal3f&#91;&#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a4&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6337328, -0.5155799, 2.4233196&#93;, &#91;-0.42145872, -0.597071, 2.317447&#93;, &#91;-0.47113046, -0.6674398, 2.4233196&#93;&#93;, Normal3f&#91;&#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.42145872, -0.597071, -0.6825532&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a6&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6337328, -0.5155799, 2.4233196&#93;, &#91;-0.5669177, -0.46122175, 2.317447&#93;, &#91;-0.42145872, -0.597071, 2.317447&#93;&#93;, Normal3f&#91;&#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.5669177, -0.46122175, -0.6825532&#93;, &#91;-0.42145872, -0.597071, -0.6825532&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a5&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6887426, -0.56033367, 2.5399349&#93;, &#91;-0.6337328, -0.5155799, 2.4233196&#93;, &#91;-0.47113046, -0.6674398, 2.4233196&#93;&#93;, Normal3f&#91;&#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a3&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.898027, -0.39006817, 2.796544&#93;, &#91;-0.73092246, -0.5946495, 2.6651204&#93;, &#91;-0.75948656, -0.61788815, 2.796544&#93;&#93;, Normal3f&#91;&#91;-0.898027, -0.39006817, -0.20345601&#93;, &#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000272&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.9150731, -0.39747232, 2.9317577&#93;, &#91;-0.75948656, -0.61788815, 2.796544&#93;, &#91;-0.77390295, -0.62961674, 2.9317577&#93;&#93;, Normal3f&#91;&#91;-0.9150731, -0.39747232, -0.068242416&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;, &#91;-0.77390295, -0.62961674, -0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000270&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.9150731, -0.39747232, 2.9317577&#93;, &#91;-0.898027, -0.39006817, 2.796544&#93;, &#91;-0.75948656, -0.61788815, 2.796544&#93;&#93;, Normal3f&#91;&#91;-0.9150731, -0.39747232, -0.068242416&#93;, &#91;-0.898027, -0.39006817, -0.20345601&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000026f&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.73092246, -0.5946495, 2.6651204&#93;, &#91;-0.51202595, -0.7253755, 2.5399349&#93;, &#91;-0.54338336, -0.7697988, 2.6651204&#93;&#93;, Normal3f&#91;&#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;, &#91;-0.54338336, -0.7697988, -0.3348796&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a2&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.73092246, -0.5946495, 2.6651204&#93;, &#91;-0.6887426, -0.56033367, 2.5399349&#93;, &#91;-0.51202595, -0.7253755, 2.5399349&#93;&#93;, Normal3f&#91;&#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a1&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.75948656, -0.61788815, 2.796544&#93;, &#91;-0.54338336, -0.7697988, 2.6651204&#93;, &#91;-0.5646185, -0.79988223, 2.796544&#93;&#93;, Normal3f&#91;&#91;-0.75948656, -0.61788815, -0.20345601&#93;, &#91;-0.54338336, -0.7697988, -0.3348796&#93;, &#91;-0.5646185, -0.79988223, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a0&#41;  …  Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.6431432, 0.68863815, 3.3348796&#93;, &#91;0.45044234, 0.8693143, 3.203456&#93;, &#91;0.4335013, 0.83661956, 3.3348796&#93;&#93;, Normal3f&#91;&#91;0.6431432, 0.68863815, 0.3348796&#93;, &#91;0.45044234, 0.8693143, 0.20345601&#93;, &#91;0.4335013, 0.83661956, 0.3348796&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000009e&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.6431432, 0.68863815, 3.3348796&#93;, &#91;0.6682769, 0.7155499, 3.203456&#93;, &#91;0.45044234, 0.8693143, 3.203456&#93;&#93;, Normal3f&#91;&#91;0.6431432, 0.68863815, 0.3348796&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;, &#91;0.45044234, 0.8693143, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000009d&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.83654845, 0.5087164, 3.203456&#93;, &#91;0.68096197, 0.72913224, 3.0682423&#93;, &#91;0.6682769, 0.7155499, 3.203456&#93;&#93;, Normal3f&#91;&#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000072&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.83654845, 0.5087164, 3.203456&#93;, &#91;0.85242754, 0.51837265, 3.0682423&#93;, &#91;0.68096197, 0.72913224, 3.0682423&#93;&#93;, Normal3f&#91;&#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000071&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.85242754, 0.51837265, 3.0682423&#93;, &#91;0.85242754, 0.51837265, 2.9317577&#93;, &#91;0.68096197, 0.72913224, 2.9317577&#93;&#93;, Normal3f&#91;&#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.85242754, 0.51837265, -0.068242416&#93;, &#91;0.68096197, 0.72913224, -0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000073&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.85242754, 0.51837265, 3.0682423&#93;, &#91;0.68096197, 0.72913224, 2.9317577&#93;, &#91;0.68096197, 0.72913224, 3.0682423&#93;&#93;, Normal3f&#91;&#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.68096197, 0.72913224, -0.068242416&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000074&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.805086, 0.48958364, 3.3348796&#93;, &#91;0.83654845, 0.5087164, 3.203456&#93;, &#91;0.6682769, 0.7155499, 3.203456&#93;&#93;, Normal3f&#91;&#91;0.805086, 0.48958364, 0.3348796&#93;, &#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006f&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.55762535, 0.597071, 3.5766804&#93;, &#91;0.60602885, 0.6488984, 3.4600651&#93;, &#91;0.40848494, 0.78834015, 3.4600651&#93;&#93;, Normal3f&#91;&#91;0.55762535, 0.597071, 0.5766803&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;, &#91;0.40848494, 0.78834015, 0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000099&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.69803494, 0.42448443, 3.5766804&#93;, &#91;0.60602885, 0.6488984, 3.4600651&#93;, &#91;0.55762535, 0.597071, 3.5766804&#93;&#93;, Normal3f&#91;&#91;0.69803494, 0.42448443, 0.5766803&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;, &#91;0.55762535, 0.597071, 0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006c&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.69803494, 0.42448443, 3.5766804&#93;, &#91;0.75862634, 0.46133092, 3.4600651&#93;, &#91;0.60602885, 0.6488984, 3.4600651&#93;&#93;, Normal3f&#91;&#91;0.69803494, 0.42448443, 0.5766803&#93;, &#91;0.75862634, 0.46133092, 0.46006504&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006b&#41;&#93;&#41;, Raycore.BLASArrays&#40;BVHNode2&#91;BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 0.0&#93;, Float32&#91;0.0, 0.99534297, 2.0&#93;, Float32&#91;-0.06808332, -0.99534297, 0.0&#93;, Float32&#91;0.99766874, 0.99534297, 2.0&#93;, 0x000001e4, 0x000001e5, 0xffffffff&#41;, BVHNode2&#40;Float32&#91;-0.6337328, -0.6674398, 0.31744686&#93;, Float32&#91;-0.42145872, -0.46122175, 0.42331967&#93;, Float32&#91;-0.6887426, -0.6674398, 0.42331967&#93;, Float32&#91;-0.47113046, -0.5155799, 0.53993493&#93;, 0x00000003, 0x000003f7, 0x00000004&#41;, BVHNode2&#40;Float32&#91;-0.6337328, -0.6674398, 0.31744686&#93;, Float32&#91;-0.42145872, -0.5155799, 0.42331967&#93;, Float32&#91;-0.6337328, -0.597071, 0.31744686&#93;, Float32&#91;-0.42145872, -0.46122175, 0.42331967&#93;, 0x000003f5, 0x000003f6, 0x00000002&#41;, BVHNode2&#40;Float32&#91;-0.6887426, -0.7253755, 0.42331967&#93;, Float32&#91;-0.47113046, -0.56033367, 0.53993493&#93;, Float32&#91;-0.6887426, -0.6674398, 0.31744686&#93;, Float32&#91;-0.42145872, -0.46122175, 0.53993493&#93;, 0x000003f4, 0x00000002, 0x0000000d&#41;, BVHNode2&#40;Float32&#91;-0.9150731, -0.62961674, 0.66512036&#93;, Float32&#91;-0.73092246, -0.39006817, 0.93175757&#93;, Float32&#91;-0.77390295, -0.8150653, 0.53993493&#93;, Float32&#91;-0.51202595, -0.56033367, 0.93175757&#93;, 0x00000007, 0x00000008, 0x0000000d&#41;, BVHNode2&#40;Float32&#91;-0.9150731, -0.62961674, 0.796544&#93;, Float32&#91;-0.75948656, -0.39747232, 0.93175757&#93;, Float32&#91;-0.9150731, -0.61788815, 0.796544&#93;, Float32&#91;-0.75948656, -0.39006817, 0.93175757&#93;, 0x000003f9, 0x000003fa, 0x00000007&#41;, BVHNode2&#40;Float32&#91;-0.898027, -0.61788815, 0.66512036&#93;, Float32&#91;-0.73092246, -0.39006817, 0.796544&#93;, Float32&#91;-0.9150731, -0.62961674, 0.796544&#93;, Float32&#91;-0.75948656, -0.39006817, 0.93175757&#93;, 0x000003f8, 0x00000006, 0x00000005&#41;, BVHNode2&#40;Float32&#91;-0.75948656, -0.79988223, 0.53993493&#93;, Float32&#91;-0.51202595, -0.56033367, 0.796544&#93;, Float32&#91;-0.77390295, -0.8150653, 0.796544&#93;, Float32&#91;-0.5646185, -0.61788815, 0.93175757&#93;, 0x0000000b, 0x0000000c, 0x00000005&#41;, BVHNode2&#40;Float32&#91;-0.73092246, -0.7697988, 0.53993493&#93;, Float32&#91;-0.51202595, -0.5946495, 0.66512036&#93;, Float32&#91;-0.73092246, -0.7253755, 0.53993493&#93;, Float32&#91;-0.51202595, -0.56033367, 0.66512036&#93;, 0x000003fb, 0x000003fc, 0x0000000b&#41;, BVHNode2&#40;Float32&#91;-0.75948656, -0.79988223, 0.66512036&#93;, Float32&#91;-0.54338336, -0.61788815, 0.796544&#93;, Float32&#91;-0.75948656, -0.7697988, 0.66512036&#93;, Float32&#91;-0.54338336, -0.5946495, 0.796544&#93;, 0x000003fd, 0x000003fe, 0x0000000b&#41;  …  BVHNode2&#40;Float32&#91;0.6431432, 0.68863815, 1.3348796&#93;, Float32&#91;0.45044234, 0.8693143, 1.203456&#93;, Float32&#91;0.4335013, 0.83661956, 1.3348796&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003eb, 0x000003eb&#41;, BVHNode2&#40;Float32&#91;0.6431432, 0.68863815, 1.3348796&#93;, Float32&#91;0.6682769, 0.7155499, 1.203456&#93;, Float32&#91;0.45044234, 0.8693143, 1.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ec, 0x000003eb&#41;, BVHNode2&#40;Float32&#91;0.83654845, 0.5087164, 1.203456&#93;, Float32&#91;0.68096197, 0.72913224, 1.0682424&#93;, Float32&#91;0.6682769, 0.7155499, 1.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ed, 0x000003ee&#41;, BVHNode2&#40;Float32&#91;0.83654845, 0.5087164, 1.203456&#93;, Float32&#91;0.85242754, 0.51837265, 1.0682424&#93;, Float32&#91;0.68096197, 0.72913224, 1.0682424&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ee, 0x000003ee&#41;, BVHNode2&#40;Float32&#91;0.85242754, 0.51837265, 1.0682424&#93;, Float32&#91;0.85242754, 0.51837265, 0.93175757&#93;, Float32&#91;0.68096197, 0.72913224, 0.93175757&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ef, 0x000003ef&#41;, BVHNode2&#40;Float32&#91;0.85242754, 0.51837265, 1.0682424&#93;, Float32&#91;0.68096197, 0.72913224, 0.93175757&#93;, Float32&#91;0.68096197, 0.72913224, 1.0682424&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f0, 0x000003ef&#41;, BVHNode2&#40;Float32&#91;0.805086, 0.48958364, 1.3348796&#93;, Float32&#91;0.83654845, 0.5087164, 1.203456&#93;, Float32&#91;0.6682769, 0.7155499, 1.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f1, 0x000003ed&#41;, BVHNode2&#40;Float32&#91;0.55762535, 0.597071, 1.5766803&#93;, Float32&#91;0.60602885, 0.6488984, 1.460065&#93;, Float32&#91;0.40848494, 0.78834015, 1.460065&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f2, 0x000003f2&#41;, BVHNode2&#40;Float32&#91;0.69803494, 0.42448443, 1.5766803&#93;, Float32&#91;0.60602885, 0.6488984, 1.460065&#93;, Float32&#91;0.55762535, 0.597071, 1.5766803&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f3, 0x000003f3&#41;, BVHNode2&#40;Float32&#91;0.69803494, 0.42448443, 1.5766803&#93;, Float32&#91;0.75862634, 0.46133092, 1.460065&#93;, Float32&#91;0.60602885, 0.6488984, 1.460065&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f4, 0x000003f3&#41;&#93;, Triangle&#123;UInt32&#125;&#91;Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6887426, -0.56033367, 0.53993493&#93;, &#91;-0.47113046, -0.6674398, 0.42331967&#93;, &#91;-0.51202595, -0.7253755, 0.53993493&#93;&#93;, Normal3f&#91;&#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a4&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6337328, -0.5155799, 0.42331967&#93;, &#91;-0.42145872, -0.597071, 0.31744686&#93;, &#91;-0.47113046, -0.6674398, 0.42331967&#93;&#93;, Normal3f&#91;&#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.42145872, -0.597071, -0.6825532&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a6&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6337328, -0.5155799, 0.42331967&#93;, &#91;-0.5669177, -0.46122175, 0.31744686&#93;, &#91;-0.42145872, -0.597071, 0.31744686&#93;&#93;, Normal3f&#91;&#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.5669177, -0.46122175, -0.6825532&#93;, &#91;-0.42145872, -0.597071, -0.6825532&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a5&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6887426, -0.56033367, 0.53993493&#93;, &#91;-0.6337328, -0.5155799, 0.42331967&#93;, &#91;-0.47113046, -0.6674398, 0.42331967&#93;&#93;, Normal3f&#91;&#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a3&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.898027, -0.39006817, 0.796544&#93;, &#91;-0.73092246, -0.5946495, 0.66512036&#93;, &#91;-0.75948656, -0.61788815, 0.796544&#93;&#93;, Normal3f&#91;&#91;-0.898027, -0.39006817, -0.20345601&#93;, &#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000272&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.9150731, -0.39747232, 0.93175757&#93;, &#91;-0.75948656, -0.61788815, 0.796544&#93;, &#91;-0.77390295, -0.62961674, 0.93175757&#93;&#93;, Normal3f&#91;&#91;-0.9150731, -0.39747232, -0.068242416&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;, &#91;-0.77390295, -0.62961674, -0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000270&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.9150731, -0.39747232, 0.93175757&#93;, &#91;-0.898027, -0.39006817, 0.796544&#93;, &#91;-0.75948656, -0.61788815, 0.796544&#93;&#93;, Normal3f&#91;&#91;-0.9150731, -0.39747232, -0.068242416&#93;, &#91;-0.898027, -0.39006817, -0.20345601&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000026f&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.73092246, -0.5946495, 0.66512036&#93;, &#91;-0.51202595, -0.7253755, 0.53993493&#93;, &#91;-0.54338336, -0.7697988, 0.66512036&#93;&#93;, Normal3f&#91;&#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;, &#91;-0.54338336, -0.7697988, -0.3348796&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a2&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.73092246, -0.5946495, 0.66512036&#93;, &#91;-0.6887426, -0.56033367, 0.53993493&#93;, &#91;-0.51202595, -0.7253755, 0.53993493&#93;&#93;, Normal3f&#91;&#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a1&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.75948656, -0.61788815, 0.796544&#93;, &#91;-0.54338336, -0.7697988, 0.66512036&#93;, &#91;-0.5646185, -0.79988223, 0.796544&#93;&#93;, Normal3f&#91;&#91;-0.75948656, -0.61788815, -0.20345601&#93;, &#91;-0.54338336, -0.7697988, -0.3348796&#93;, &#91;-0.5646185, -0.79988223, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a0&#41;  …  Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.6431432, 0.68863815, 1.3348796&#93;, &#91;0.45044234, 0.8693143, 1.203456&#93;, &#91;0.4335013, 0.83661956, 1.3348796&#93;&#93;, Normal3f&#91;&#91;0.6431432, 0.68863815, 0.3348796&#93;, &#91;0.45044234, 0.8693143, 0.20345601&#93;, &#91;0.4335013, 0.83661956, 0.3348796&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000009e&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.6431432, 0.68863815, 1.3348796&#93;, &#91;0.6682769, 0.7155499, 1.203456&#93;, &#91;0.45044234, 0.8693143, 1.203456&#93;&#93;, Normal3f&#91;&#91;0.6431432, 0.68863815, 0.3348796&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;, &#91;0.45044234, 0.8693143, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000009d&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.83654845, 0.5087164, 1.203456&#93;, &#91;0.68096197, 0.72913224, 1.0682424&#93;, &#91;0.6682769, 0.7155499, 1.203456&#93;&#93;, Normal3f&#91;&#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000072&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.83654845, 0.5087164, 1.203456&#93;, &#91;0.85242754, 0.51837265, 1.0682424&#93;, &#91;0.68096197, 0.72913224, 1.0682424&#93;&#93;, Normal3f&#91;&#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000071&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.85242754, 0.51837265, 1.0682424&#93;, &#91;0.85242754, 0.51837265, 0.93175757&#93;, &#91;0.68096197, 0.72913224, 0.93175757&#93;&#93;, Normal3f&#91;&#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.85242754, 0.51837265, -0.068242416&#93;, &#91;0.68096197, 0.72913224, -0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000073&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.85242754, 0.51837265, 1.0682424&#93;, &#91;0.68096197, 0.72913224, 0.93175757&#93;, &#91;0.68096197, 0.72913224, 1.0682424&#93;&#93;, Normal3f&#91;&#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.68096197, 0.72913224, -0.068242416&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000074&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.805086, 0.48958364, 1.3348796&#93;, &#91;0.83654845, 0.5087164, 1.203456&#93;, &#91;0.6682769, 0.7155499, 1.203456&#93;&#93;, Normal3f&#91;&#91;0.805086, 0.48958364, 0.3348796&#93;, &#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006f&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.55762535, 0.597071, 1.5766803&#93;, &#91;0.60602885, 0.6488984, 1.460065&#93;, &#91;0.40848494, 0.78834015, 1.460065&#93;&#93;, Normal3f&#91;&#91;0.55762535, 0.597071, 0.5766803&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;, &#91;0.40848494, 0.78834015, 0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000099&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.69803494, 0.42448443, 1.5766803&#93;, &#91;0.60602885, 0.6488984, 1.460065&#93;, &#91;0.55762535, 0.597071, 1.5766803&#93;&#93;, Normal3f&#91;&#91;0.69803494, 0.42448443, 0.5766803&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;, &#91;0.55762535, 0.597071, 0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006c&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.69803494, 0.42448443, 1.5766803&#93;, &#91;0.75862634, 0.46133092, 1.460065&#93;, &#91;0.60602885, 0.6488984, 1.460065&#93;&#93;, Normal3f&#91;&#91;0.69803494, 0.42448443, 0.5766803&#93;, &#91;0.75862634, 0.46133092, 0.46006504&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006b&#41;&#93;&#41;&#93;, BVHNode2&#91;BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 4.0&#93;, Float32&#91;0.0, 0.99534297, 6.0&#93;, Float32&#91;-0.06808332, -0.99534297, 4.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;, 0x000001e4, 0x000001e5, 0xffffffff&#41;, BVHNode2&#40;Float32&#91;-0.6337328, -0.6674398, 4.3174467&#93;, Float32&#91;-0.42145872, -0.46122175, 4.42332&#93;, Float32&#91;-0.6887426, -0.6674398, 4.42332&#93;, Float32&#91;-0.47113046, -0.5155799, 4.539935&#93;, 0x00000003, 0x000003f7, 0x00000004&#41;, BVHNode2&#40;Float32&#91;-0.6337328, -0.6674398, 4.3174467&#93;, Float32&#91;-0.42145872, -0.5155799, 4.42332&#93;, Float32&#91;-0.6337328, -0.597071, 4.3174467&#93;, Float32&#91;-0.42145872, -0.46122175, 4.42332&#93;, 0x000003f5, 0x000003f6, 0x00000002&#41;, BVHNode2&#40;Float32&#91;-0.6887426, -0.7253755, 4.42332&#93;, Float32&#91;-0.47113046, -0.56033367, 4.539935&#93;, Float32&#91;-0.6887426, -0.6674398, 4.3174467&#93;, Float32&#91;-0.42145872, -0.46122175, 4.539935&#93;, 0x000003f4, 0x00000002, 0x0000000d&#41;, BVHNode2&#40;Float32&#91;-0.9150731, -0.62961674, 4.6651206&#93;, Float32&#91;-0.73092246, -0.39006817, 4.9317575&#93;, Float32&#91;-0.77390295, -0.8150653, 4.539935&#93;, Float32&#91;-0.51202595, -0.56033367, 4.9317575&#93;, 0x00000007, 0x00000008, 0x0000000d&#41;, BVHNode2&#40;Float32&#91;-0.9150731, -0.62961674, 4.796544&#93;, Float32&#91;-0.75948656, -0.39747232, 4.9317575&#93;, Float32&#91;-0.9150731, -0.61788815, 4.796544&#93;, Float32&#91;-0.75948656, -0.39006817, 4.9317575&#93;, 0x000003f9, 0x000003fa, 0x00000007&#41;, BVHNode2&#40;Float32&#91;-0.898027, -0.61788815, 4.6651206&#93;, Float32&#91;-0.73092246, -0.39006817, 4.796544&#93;, Float32&#91;-0.9150731, -0.62961674, 4.796544&#93;, Float32&#91;-0.75948656, -0.39006817, 4.9317575&#93;, 0x000003f8, 0x00000006, 0x00000005&#41;, BVHNode2&#40;Float32&#91;-0.75948656, -0.79988223, 4.539935&#93;, Float32&#91;-0.51202595, -0.56033367, 4.796544&#93;, Float32&#91;-0.77390295, -0.8150653, 4.796544&#93;, Float32&#91;-0.5646185, -0.61788815, 4.9317575&#93;, 0x0000000b, 0x0000000c, 0x00000005&#41;, BVHNode2&#40;Float32&#91;-0.73092246, -0.7697988, 4.539935&#93;, Float32&#91;-0.51202595, -0.5946495, 4.6651206&#93;, Float32&#91;-0.73092246, -0.7253755, 4.539935&#93;, Float32&#91;-0.51202595, -0.56033367, 4.6651206&#93;, 0x000003fb, 0x000003fc, 0x0000000b&#41;, BVHNode2&#40;Float32&#91;-0.75948656, -0.79988223, 4.6651206&#93;, Float32&#91;-0.54338336, -0.61788815, 4.796544&#93;, Float32&#91;-0.75948656, -0.7697988, 4.6651206&#93;, Float32&#91;-0.54338336, -0.5946495, 4.796544&#93;, 0x000003fd, 0x000003fe, 0x0000000b&#41;  …  BVHNode2&#40;Float32&#91;0.6431432, 0.68863815, 1.3348796&#93;, Float32&#91;0.45044234, 0.8693143, 1.203456&#93;, Float32&#91;0.4335013, 0.83661956, 1.3348796&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003eb, 0x000003eb&#41;, BVHNode2&#40;Float32&#91;0.6431432, 0.68863815, 1.3348796&#93;, Float32&#91;0.6682769, 0.7155499, 1.203456&#93;, Float32&#91;0.45044234, 0.8693143, 1.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ec, 0x000003eb&#41;, BVHNode2&#40;Float32&#91;0.83654845, 0.5087164, 1.203456&#93;, Float32&#91;0.68096197, 0.72913224, 1.0682424&#93;, Float32&#91;0.6682769, 0.7155499, 1.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ed, 0x000003ee&#41;, BVHNode2&#40;Float32&#91;0.83654845, 0.5087164, 1.203456&#93;, Float32&#91;0.85242754, 0.51837265, 1.0682424&#93;, Float32&#91;0.68096197, 0.72913224, 1.0682424&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ee, 0x000003ee&#41;, BVHNode2&#40;Float32&#91;0.85242754, 0.51837265, 1.0682424&#93;, Float32&#91;0.85242754, 0.51837265, 0.93175757&#93;, Float32&#91;0.68096197, 0.72913224, 0.93175757&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ef, 0x000003ef&#41;, BVHNode2&#40;Float32&#91;0.85242754, 0.51837265, 1.0682424&#93;, Float32&#91;0.68096197, 0.72913224, 0.93175757&#93;, Float32&#91;0.68096197, 0.72913224, 1.0682424&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f0, 0x000003ef&#41;, BVHNode2&#40;Float32&#91;0.805086, 0.48958364, 1.3348796&#93;, Float32&#91;0.83654845, 0.5087164, 1.203456&#93;, Float32&#91;0.6682769, 0.7155499, 1.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f1, 0x000003ed&#41;, BVHNode2&#40;Float32&#91;0.55762535, 0.597071, 1.5766803&#93;, Float32&#91;0.60602885, 0.6488984, 1.460065&#93;, Float32&#91;0.40848494, 0.78834015, 1.460065&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f2, 0x000003f2&#41;, BVHNode2&#40;Float32&#91;0.69803494, 0.42448443, 1.5766803&#93;, Float32&#91;0.60602885, 0.6488984, 1.460065&#93;, Float32&#91;0.55762535, 0.597071, 1.5766803&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f3, 0x000003f3&#41;, BVHNode2&#40;Float32&#91;0.69803494, 0.42448443, 1.5766803&#93;, Float32&#91;0.75862634, 0.46133092, 1.460065&#93;, Float32&#91;0.60602885, 0.6488984, 1.460065&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f4, 0x000003f3&#41;&#93;, Triangle&#123;UInt32&#125;&#91;Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6887426, -0.56033367, 4.539935&#93;, &#91;-0.47113046, -0.6674398, 4.42332&#93;, &#91;-0.51202595, -0.7253755, 4.539935&#93;&#93;, Normal3f&#91;&#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a4&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6337328, -0.5155799, 4.42332&#93;, &#91;-0.42145872, -0.597071, 4.3174467&#93;, &#91;-0.47113046, -0.6674398, 4.42332&#93;&#93;, Normal3f&#91;&#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.42145872, -0.597071, -0.6825532&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a6&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6337328, -0.5155799, 4.42332&#93;, &#91;-0.5669177, -0.46122175, 4.3174467&#93;, &#91;-0.42145872, -0.597071, 4.3174467&#93;&#93;, Normal3f&#91;&#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.5669177, -0.46122175, -0.6825532&#93;, &#91;-0.42145872, -0.597071, -0.6825532&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a5&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6887426, -0.56033367, 4.539935&#93;, &#91;-0.6337328, -0.5155799, 4.42332&#93;, &#91;-0.47113046, -0.6674398, 4.42332&#93;&#93;, Normal3f&#91;&#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a3&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.898027, -0.39006817, 4.796544&#93;, &#91;-0.73092246, -0.5946495, 4.6651206&#93;, &#91;-0.75948656, -0.61788815, 4.796544&#93;&#93;, Normal3f&#91;&#91;-0.898027, -0.39006817, -0.20345601&#93;, &#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000272&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.9150731, -0.39747232, 4.9317575&#93;, &#91;-0.75948656, -0.61788815, 4.796544&#93;, &#91;-0.77390295, -0.62961674, 4.9317575&#93;&#93;, Normal3f&#91;&#91;-0.9150731, -0.39747232, -0.068242416&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;, &#91;-0.77390295, -0.62961674, -0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000270&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.9150731, -0.39747232, 4.9317575&#93;, &#91;-0.898027, -0.39006817, 4.796544&#93;, &#91;-0.75948656, -0.61788815, 4.796544&#93;&#93;, Normal3f&#91;&#91;-0.9150731, -0.39747232, -0.068242416&#93;, &#91;-0.898027, -0.39006817, -0.20345601&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000026f&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.73092246, -0.5946495, 4.6651206&#93;, &#91;-0.51202595, -0.7253755, 4.539935&#93;, &#91;-0.54338336, -0.7697988, 4.6651206&#93;&#93;, Normal3f&#91;&#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;, &#91;-0.54338336, -0.7697988, -0.3348796&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a2&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.73092246, -0.5946495, 4.6651206&#93;, &#91;-0.6887426, -0.56033367, 4.539935&#93;, &#91;-0.51202595, -0.7253755, 4.539935&#93;&#93;, Normal3f&#91;&#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a1&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.75948656, -0.61788815, 4.796544&#93;, &#91;-0.54338336, -0.7697988, 4.6651206&#93;, &#91;-0.5646185, -0.79988223, 4.796544&#93;&#93;, Normal3f&#91;&#91;-0.75948656, -0.61788815, -0.20345601&#93;, &#91;-0.54338336, -0.7697988, -0.3348796&#93;, &#91;-0.5646185, -0.79988223, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a0&#41;  …  Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.6431432, 0.68863815, 1.3348796&#93;, &#91;0.45044234, 0.8693143, 1.203456&#93;, &#91;0.4335013, 0.83661956, 1.3348796&#93;&#93;, Normal3f&#91;&#91;0.6431432, 0.68863815, 0.3348796&#93;, &#91;0.45044234, 0.8693143, 0.20345601&#93;, &#91;0.4335013, 0.83661956, 0.3348796&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000009e&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.6431432, 0.68863815, 1.3348796&#93;, &#91;0.6682769, 0.7155499, 1.203456&#93;, &#91;0.45044234, 0.8693143, 1.203456&#93;&#93;, Normal3f&#91;&#91;0.6431432, 0.68863815, 0.3348796&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;, &#91;0.45044234, 0.8693143, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000009d&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.83654845, 0.5087164, 1.203456&#93;, &#91;0.68096197, 0.72913224, 1.0682424&#93;, &#91;0.6682769, 0.7155499, 1.203456&#93;&#93;, Normal3f&#91;&#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000072&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.83654845, 0.5087164, 1.203456&#93;, &#91;0.85242754, 0.51837265, 1.0682424&#93;, &#91;0.68096197, 0.72913224, 1.0682424&#93;&#93;, Normal3f&#91;&#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000071&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.85242754, 0.51837265, 1.0682424&#93;, &#91;0.85242754, 0.51837265, 0.93175757&#93;, &#91;0.68096197, 0.72913224, 0.93175757&#93;&#93;, Normal3f&#91;&#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.85242754, 0.51837265, -0.068242416&#93;, &#91;0.68096197, 0.72913224, -0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000073&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.85242754, 0.51837265, 1.0682424&#93;, &#91;0.68096197, 0.72913224, 0.93175757&#93;, &#91;0.68096197, 0.72913224, 1.0682424&#93;&#93;, Normal3f&#91;&#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.68096197, 0.72913224, -0.068242416&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000074&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.805086, 0.48958364, 1.3348796&#93;, &#91;0.83654845, 0.5087164, 1.203456&#93;, &#91;0.6682769, 0.7155499, 1.203456&#93;&#93;, Normal3f&#91;&#91;0.805086, 0.48958364, 0.3348796&#93;, &#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006f&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.55762535, 0.597071, 1.5766803&#93;, &#91;0.60602885, 0.6488984, 1.460065&#93;, &#91;0.40848494, 0.78834015, 1.460065&#93;&#93;, Normal3f&#91;&#91;0.55762535, 0.597071, 0.5766803&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;, &#91;0.40848494, 0.78834015, 0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000099&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.69803494, 0.42448443, 1.5766803&#93;, &#91;0.60602885, 0.6488984, 1.460065&#93;, &#91;0.55762535, 0.597071, 1.5766803&#93;&#93;, Normal3f&#91;&#91;0.69803494, 0.42448443, 0.5766803&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;, &#91;0.55762535, 0.597071, 0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006c&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.69803494, 0.42448443, 1.5766803&#93;, &#91;0.75862634, 0.46133092, 1.460065&#93;, &#91;0.60602885, 0.6488984, 1.460065&#93;&#93;, Normal3f&#91;&#91;0.69803494, 0.42448443, 0.5766803&#93;, &#91;0.75862634, 0.46133092, 0.46006504&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006b&#41;&#93;, BLASDescriptor&#91;BLASDescriptor&#40;0x00000000, 0x00000000, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 4.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;&#41;&#41;, BLASDescriptor&#40;0x000007e7, 0x000003f4, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 2.0&#93;, Float32&#91;0.99766874, 0.99534297, 4.0&#93;&#41;&#41;, BLASDescriptor&#40;0x00000fce, 0x000007e8, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 0.0&#93;, Float32&#91;0.99766874, 0.99534297, 2.0&#93;&#41;&#41;&#93;, StaticTLAS&#123;Vector&#123;BVHNode2&#125;, Vector&#123;InstanceDescriptor&#125;, Vector&#123;BVHNode2&#125;, Vector&#123;Triangle&#123;UInt32&#125;&#125;, Vector&#123;BLASDescriptor&#125;&#125;&#40;BVHNode2&#91;BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 0.0&#93;, Float32&#91;0.99766874, 0.99534297, 2.0&#93;, Float32&#91;-0.98837644, -0.99534297, 2.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;, 0x00000003, 0x00000002, 0xffffffff&#41;, BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 2.0&#93;, Float32&#91;0.99766874, 0.99534297, 4.0&#93;, Float32&#91;-0.98837644, -0.99534297, 4.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;, 0x00000004, 0x00000005, 0x00000001&#41;, BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 0.0&#93;, Float32&#91;0.99766874, 0.99534297, 2.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x00000002, 0x00000001&#41;, BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 2.0&#93;, Float32&#91;0.99766874, 0.99534297, 4.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x00000001, 0x00000002&#41;, BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 4.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x00000000, 0x00000002&#41;&#93;, InstanceDescriptor&#91;InstanceDescriptor&#40;0x00000001, 0x00000000, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0&#93;, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; -0.0 -0.0 -0.0&#93;, 0x00000000, 0x000000ff&#41;, InstanceDescriptor&#40;0x00000002, 0x00000000, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0&#93;, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; -0.0 -0.0 -0.0&#93;, 0x00000000, 0x000000ff&#41;, InstanceDescriptor&#40;0x00000003, 0x00000000, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0&#93;, Float32&#91;1.0 0.0 0.0; 0.0 1.0 0.0; 0.0 0.0 1.0; -0.0 -0.0 -0.0&#93;, 0x00000000, 0x000000ff&#41;&#93;, BVHNode2&#91;BVHNode2&#40;Float32&#91;-0.98837644, -0.99534297, 4.0&#93;, Float32&#91;0.0, 0.99534297, 6.0&#93;, Float32&#91;-0.06808332, -0.99534297, 4.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;, 0x000001e4, 0x000001e5, 0xffffffff&#41;, BVHNode2&#40;Float32&#91;-0.6337328, -0.6674398, 4.3174467&#93;, Float32&#91;-0.42145872, -0.46122175, 4.42332&#93;, Float32&#91;-0.6887426, -0.6674398, 4.42332&#93;, Float32&#91;-0.47113046, -0.5155799, 4.539935&#93;, 0x00000003, 0x000003f7, 0x00000004&#41;, BVHNode2&#40;Float32&#91;-0.6337328, -0.6674398, 4.3174467&#93;, Float32&#91;-0.42145872, -0.5155799, 4.42332&#93;, Float32&#91;-0.6337328, -0.597071, 4.3174467&#93;, Float32&#91;-0.42145872, -0.46122175, 4.42332&#93;, 0x000003f5, 0x000003f6, 0x00000002&#41;, BVHNode2&#40;Float32&#91;-0.6887426, -0.7253755, 4.42332&#93;, Float32&#91;-0.47113046, -0.56033367, 4.539935&#93;, Float32&#91;-0.6887426, -0.6674398, 4.3174467&#93;, Float32&#91;-0.42145872, -0.46122175, 4.539935&#93;, 0x000003f4, 0x00000002, 0x0000000d&#41;, BVHNode2&#40;Float32&#91;-0.9150731, -0.62961674, 4.6651206&#93;, Float32&#91;-0.73092246, -0.39006817, 4.9317575&#93;, Float32&#91;-0.77390295, -0.8150653, 4.539935&#93;, Float32&#91;-0.51202595, -0.56033367, 4.9317575&#93;, 0x00000007, 0x00000008, 0x0000000d&#41;, BVHNode2&#40;Float32&#91;-0.9150731, -0.62961674, 4.796544&#93;, Float32&#91;-0.75948656, -0.39747232, 4.9317575&#93;, Float32&#91;-0.9150731, -0.61788815, 4.796544&#93;, Float32&#91;-0.75948656, -0.39006817, 4.9317575&#93;, 0x000003f9, 0x000003fa, 0x00000007&#41;, BVHNode2&#40;Float32&#91;-0.898027, -0.61788815, 4.6651206&#93;, Float32&#91;-0.73092246, -0.39006817, 4.796544&#93;, Float32&#91;-0.9150731, -0.62961674, 4.796544&#93;, Float32&#91;-0.75948656, -0.39006817, 4.9317575&#93;, 0x000003f8, 0x00000006, 0x00000005&#41;, BVHNode2&#40;Float32&#91;-0.75948656, -0.79988223, 4.539935&#93;, Float32&#91;-0.51202595, -0.56033367, 4.796544&#93;, Float32&#91;-0.77390295, -0.8150653, 4.796544&#93;, Float32&#91;-0.5646185, -0.61788815, 4.9317575&#93;, 0x0000000b, 0x0000000c, 0x00000005&#41;, BVHNode2&#40;Float32&#91;-0.73092246, -0.7697988, 4.539935&#93;, Float32&#91;-0.51202595, -0.5946495, 4.6651206&#93;, Float32&#91;-0.73092246, -0.7253755, 4.539935&#93;, Float32&#91;-0.51202595, -0.56033367, 4.6651206&#93;, 0x000003fb, 0x000003fc, 0x0000000b&#41;, BVHNode2&#40;Float32&#91;-0.75948656, -0.79988223, 4.6651206&#93;, Float32&#91;-0.54338336, -0.61788815, 4.796544&#93;, Float32&#91;-0.75948656, -0.7697988, 4.6651206&#93;, Float32&#91;-0.54338336, -0.5946495, 4.796544&#93;, 0x000003fd, 0x000003fe, 0x0000000b&#41;  …  BVHNode2&#40;Float32&#91;0.6431432, 0.68863815, 1.3348796&#93;, Float32&#91;0.45044234, 0.8693143, 1.203456&#93;, Float32&#91;0.4335013, 0.83661956, 1.3348796&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003eb, 0x000003eb&#41;, BVHNode2&#40;Float32&#91;0.6431432, 0.68863815, 1.3348796&#93;, Float32&#91;0.6682769, 0.7155499, 1.203456&#93;, Float32&#91;0.45044234, 0.8693143, 1.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ec, 0x000003eb&#41;, BVHNode2&#40;Float32&#91;0.83654845, 0.5087164, 1.203456&#93;, Float32&#91;0.68096197, 0.72913224, 1.0682424&#93;, Float32&#91;0.6682769, 0.7155499, 1.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ed, 0x000003ee&#41;, BVHNode2&#40;Float32&#91;0.83654845, 0.5087164, 1.203456&#93;, Float32&#91;0.85242754, 0.51837265, 1.0682424&#93;, Float32&#91;0.68096197, 0.72913224, 1.0682424&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ee, 0x000003ee&#41;, BVHNode2&#40;Float32&#91;0.85242754, 0.51837265, 1.0682424&#93;, Float32&#91;0.85242754, 0.51837265, 0.93175757&#93;, Float32&#91;0.68096197, 0.72913224, 0.93175757&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003ef, 0x000003ef&#41;, BVHNode2&#40;Float32&#91;0.85242754, 0.51837265, 1.0682424&#93;, Float32&#91;0.68096197, 0.72913224, 0.93175757&#93;, Float32&#91;0.68096197, 0.72913224, 1.0682424&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f0, 0x000003ef&#41;, BVHNode2&#40;Float32&#91;0.805086, 0.48958364, 1.3348796&#93;, Float32&#91;0.83654845, 0.5087164, 1.203456&#93;, Float32&#91;0.6682769, 0.7155499, 1.203456&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f1, 0x000003ed&#41;, BVHNode2&#40;Float32&#91;0.55762535, 0.597071, 1.5766803&#93;, Float32&#91;0.60602885, 0.6488984, 1.460065&#93;, Float32&#91;0.40848494, 0.78834015, 1.460065&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f2, 0x000003f2&#41;, BVHNode2&#40;Float32&#91;0.69803494, 0.42448443, 1.5766803&#93;, Float32&#91;0.60602885, 0.6488984, 1.460065&#93;, Float32&#91;0.55762535, 0.597071, 1.5766803&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f3, 0x000003f3&#41;, BVHNode2&#40;Float32&#91;0.69803494, 0.42448443, 1.5766803&#93;, Float32&#91;0.75862634, 0.46133092, 1.460065&#93;, Float32&#91;0.60602885, 0.6488984, 1.460065&#93;, Float32&#91;0.0, 0.0, 0.0&#93;, 0xffffffff, 0x000003f4, 0x000003f3&#41;&#93;, Triangle&#123;UInt32&#125;&#91;Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6887426, -0.56033367, 4.539935&#93;, &#91;-0.47113046, -0.6674398, 4.42332&#93;, &#91;-0.51202595, -0.7253755, 4.539935&#93;&#93;, Normal3f&#91;&#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a4&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6337328, -0.5155799, 4.42332&#93;, &#91;-0.42145872, -0.597071, 4.3174467&#93;, &#91;-0.47113046, -0.6674398, 4.42332&#93;&#93;, Normal3f&#91;&#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.42145872, -0.597071, -0.6825532&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a6&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6337328, -0.5155799, 4.42332&#93;, &#91;-0.5669177, -0.46122175, 4.3174467&#93;, &#91;-0.42145872, -0.597071, 4.3174467&#93;&#93;, Normal3f&#91;&#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.5669177, -0.46122175, -0.6825532&#93;, &#91;-0.42145872, -0.597071, -0.6825532&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a5&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.6887426, -0.56033367, 4.539935&#93;, &#91;-0.6337328, -0.5155799, 4.42332&#93;, &#91;-0.47113046, -0.6674398, 4.42332&#93;&#93;, Normal3f&#91;&#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.6337328, -0.5155799, -0.5766803&#93;, &#91;-0.47113046, -0.6674398, -0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a3&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.898027, -0.39006817, 4.796544&#93;, &#91;-0.73092246, -0.5946495, 4.6651206&#93;, &#91;-0.75948656, -0.61788815, 4.796544&#93;&#93;, Normal3f&#91;&#91;-0.898027, -0.39006817, -0.20345601&#93;, &#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000272&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.9150731, -0.39747232, 4.9317575&#93;, &#91;-0.75948656, -0.61788815, 4.796544&#93;, &#91;-0.77390295, -0.62961674, 4.9317575&#93;&#93;, Normal3f&#91;&#91;-0.9150731, -0.39747232, -0.068242416&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;, &#91;-0.77390295, -0.62961674, -0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000270&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.9150731, -0.39747232, 4.9317575&#93;, &#91;-0.898027, -0.39006817, 4.796544&#93;, &#91;-0.75948656, -0.61788815, 4.796544&#93;&#93;, Normal3f&#91;&#91;-0.9150731, -0.39747232, -0.068242416&#93;, &#91;-0.898027, -0.39006817, -0.20345601&#93;, &#91;-0.75948656, -0.61788815, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000026f&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.73092246, -0.5946495, 4.6651206&#93;, &#91;-0.51202595, -0.7253755, 4.539935&#93;, &#91;-0.54338336, -0.7697988, 4.6651206&#93;&#93;, Normal3f&#91;&#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;, &#91;-0.54338336, -0.7697988, -0.3348796&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a2&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.73092246, -0.5946495, 4.6651206&#93;, &#91;-0.6887426, -0.56033367, 4.539935&#93;, &#91;-0.51202595, -0.7253755, 4.539935&#93;&#93;, Normal3f&#91;&#91;-0.73092246, -0.5946495, -0.3348796&#93;, &#91;-0.6887426, -0.56033367, -0.46006504&#93;, &#91;-0.51202595, -0.7253755, -0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a1&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;-0.75948656, -0.61788815, 4.796544&#93;, &#91;-0.54338336, -0.7697988, 4.6651206&#93;, &#91;-0.5646185, -0.79988223, 4.796544&#93;&#93;, Normal3f&#91;&#91;-0.75948656, -0.61788815, -0.20345601&#93;, &#91;-0.54338336, -0.7697988, -0.3348796&#93;, &#91;-0.5646185, -0.79988223, -0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x000002a0&#41;  …  Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.6431432, 0.68863815, 1.3348796&#93;, &#91;0.45044234, 0.8693143, 1.203456&#93;, &#91;0.4335013, 0.83661956, 1.3348796&#93;&#93;, Normal3f&#91;&#91;0.6431432, 0.68863815, 0.3348796&#93;, &#91;0.45044234, 0.8693143, 0.20345601&#93;, &#91;0.4335013, 0.83661956, 0.3348796&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000009e&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.6431432, 0.68863815, 1.3348796&#93;, &#91;0.6682769, 0.7155499, 1.203456&#93;, &#91;0.45044234, 0.8693143, 1.203456&#93;&#93;, Normal3f&#91;&#91;0.6431432, 0.68863815, 0.3348796&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;, &#91;0.45044234, 0.8693143, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000009d&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.83654845, 0.5087164, 1.203456&#93;, &#91;0.68096197, 0.72913224, 1.0682424&#93;, &#91;0.6682769, 0.7155499, 1.203456&#93;&#93;, Normal3f&#91;&#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000072&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.83654845, 0.5087164, 1.203456&#93;, &#91;0.85242754, 0.51837265, 1.0682424&#93;, &#91;0.68096197, 0.72913224, 1.0682424&#93;&#93;, Normal3f&#91;&#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000071&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.85242754, 0.51837265, 1.0682424&#93;, &#91;0.85242754, 0.51837265, 0.93175757&#93;, &#91;0.68096197, 0.72913224, 0.93175757&#93;&#93;, Normal3f&#91;&#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.85242754, 0.51837265, -0.068242416&#93;, &#91;0.68096197, 0.72913224, -0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000073&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.85242754, 0.51837265, 1.0682424&#93;, &#91;0.68096197, 0.72913224, 0.93175757&#93;, &#91;0.68096197, 0.72913224, 1.0682424&#93;&#93;, Normal3f&#91;&#91;0.85242754, 0.51837265, 0.068242416&#93;, &#91;0.68096197, 0.72913224, -0.068242416&#93;, &#91;0.68096197, 0.72913224, 0.068242416&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000074&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.805086, 0.48958364, 1.3348796&#93;, &#91;0.83654845, 0.5087164, 1.203456&#93;, &#91;0.6682769, 0.7155499, 1.203456&#93;&#93;, Normal3f&#91;&#91;0.805086, 0.48958364, 0.3348796&#93;, &#91;0.83654845, 0.5087164, 0.20345601&#93;, &#91;0.6682769, 0.7155499, 0.20345601&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006f&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.55762535, 0.597071, 1.5766803&#93;, &#91;0.60602885, 0.6488984, 1.460065&#93;, &#91;0.40848494, 0.78834015, 1.460065&#93;&#93;, Normal3f&#91;&#91;0.55762535, 0.597071, 0.5766803&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;, &#91;0.40848494, 0.78834015, 0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x00000099&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.69803494, 0.42448443, 1.5766803&#93;, &#91;0.60602885, 0.6488984, 1.460065&#93;, &#91;0.55762535, 0.597071, 1.5766803&#93;&#93;, Normal3f&#91;&#91;0.69803494, 0.42448443, 0.5766803&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;, &#91;0.55762535, 0.597071, 0.5766803&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006c&#41;, Triangle&#123;UInt32&#125;&#40;GeometryBasics.Point&#123;3, Float32&#125;&#91;&#91;0.69803494, 0.42448443, 1.5766803&#93;, &#91;0.75862634, 0.46133092, 1.460065&#93;, &#91;0.60602885, 0.6488984, 1.460065&#93;&#93;, Normal3f&#91;&#91;0.69803494, 0.42448443, 0.5766803&#93;, &#91;0.75862634, 0.46133092, 0.46006504&#93;, &#91;0.60602885, 0.6488984, 0.46006504&#93;&#93;, GeometryBasics.Vec&#123;3, Float32&#125;&#91;&#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;, &#91;NaN, NaN, NaN&#93;&#93;, GeometryBasics.Point&#123;2, Float32&#125;&#91;&#91;0.0, 0.0&#93;, &#91;1.0, 0.0&#93;, &#91;1.0, 1.0&#93;&#93;, 0x0000006b&#41;&#93;, BLASDescriptor&#91;BLASDescriptor&#40;0x00000000, 0x00000000, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 4.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;&#41;&#41;, BLASDescriptor&#40;0x000007e7, 0x000003f4, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 2.0&#93;, Float32&#91;0.99766874, 0.99534297, 4.0&#93;&#41;&#41;, BLASDescriptor&#40;0x00000fce, 0x000007e8, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 0.0&#93;, Float32&#91;0.99766874, 0.99534297, 2.0&#93;&#41;&#41;&#93;, Bounds3&#40;Float32&#91;-0.98837644, -0.99534297, 0.0&#93;, Float32&#91;0.99766874, 0.99534297, 6.0&#93;&#41;&#41;, false, false, 0x00000004, Triangle&#123;UInt32&#125;&#41;</span></span></div></div></div></div></div></div><div data-jscall-id="85" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="86" id="c093466b-8f57-4f6f-b0db-9215722f1b3d" class="cell-editor-container editor-collapsed"><div data-jscall-id="87" id="c093466b-8f57-4f6f-b0db-9215722f1b3d-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="88" class=" style_7" style=""><div data-jscall-id="89" id="c093466b-8f57-4f6f-b0db-9215722f1b3d-hover" class="hover-buttons"><button data-jscall-id="90" class="small-button toggle-button" onclick=""><img data-jscall-id="91" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="92" class="small-button toggle-button" onclick=""><img data-jscall-id="93" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="94" class="small-button toggle-button active" onclick=""><img data-jscall-id="95" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="96" class="small-button" onclick=""><img data-jscall-id="97" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="98" id="c093466b-8f57-4f6f-b0db-9215722f1b3d-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="99"><div data-jscall-id="100" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="102"><div data-jscall-id="103" class="cell-logging hide-horizontal"><span data-jscall-id="104"></span></div></div><img data-jscall-id="105" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="106" tabindex="0"><div data-jscall-id="101" class="cell-output cell-output-markdown "><div data-jscall-id="111"><div data-jscall-id="subsession-application-dom" id="8ef71097-99e8-4350-963a-f0c5dad0d25b" class="bonito-fragment"><div data-jscall-id="112"><style data-jscall-id="113"></style></div><div data-jscall-id="114"><script data-jscall-id="115" type="module">Bonito.init_session("8ef71097-99e8-4350-963a-f0c5dad0d25b", null, "sub", false);
+</script><span data-jscall-id="107"><div data-jscall-id="108" class="markdown-body"><h2 data-jscall-id="109" id="Test 1: Single Ray Through Center">Test 1: Single Ray Through Center</h2><p data-jscall-id="110">Test a ray through the center that passes through all three spheres.</p></div></span></div></div></div></div></div></div><div data-jscall-id="116" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="117" id="072492ee-0df3-493e-8fee-3aff939b68da" class="cell-editor-container"><div data-jscall-id="118" id="072492ee-0df3-493e-8fee-3aff939b68da-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="119" class=" style_7" style=""><div data-jscall-id="120" id="072492ee-0df3-493e-8fee-3aff939b68da-hover" class="hover-buttons"><button data-jscall-id="121" class="small-button toggle-button active" onclick=""><img data-jscall-id="122" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="123" class="small-button toggle-button" onclick=""><img data-jscall-id="124" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="125" class="small-button toggle-button active" onclick=""><img data-jscall-id="126" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="127" class="small-button" onclick=""><img data-jscall-id="128" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="129" id="072492ee-0df3-493e-8fee-3aff939b68da-card-content" class="cell-editor " style="position: relative;"><div data-jscall-id="130"><div data-jscall-id="131" class="monaco-editor-div language-julia"></div></div><div data-jscall-id="133"><div data-jscall-id="134" class="cell-logging hide-horizontal"><span data-jscall-id="135"></span></div></div><img data-jscall-id="136" src="bonito/svg/julia-logo8054366999792083566.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="137" tabindex="0"><div data-jscall-id="132" class="cell-output cell-output-julia "><div data-jscall-id="142"><div data-jscall-id="subsession-application-dom" id="8eaf1e9a-7394-44e0-bb76-0b6d17a4aa47" class="bonito-fragment"><div data-jscall-id="143"><style data-jscall-id="144"></style><style data-jscall-id="145">.wglmakie-spinner {
+  animation: wglmakie-spin 1.0s linear infinite;
+  position: absolute;
+  left: 50%;
+  z-index: 1000;
+  border-radius: 50%;
+  width: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  transform: translate(-50%, -50%);
+  border-top: 4px solid currentColor;
+  height: 40px;
+  pointer-events: none;
+  top: 50%;
+}
+@keyframes wglmakie-spin {
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+</style></div><div data-jscall-id="146"><script data-jscall-id="147" type="module">Bonito.init_session("8eaf1e9a-7394-44e0-bb76-0b6d17a4aa47", Bonito.fetch_binary('bonito/bin/c5e9335be9798aaf1cb07251a7407c1e643720ae-4294973771819539662.bin'), "sub", false);
+</script><span data-jscall-id="138"><div data-jscall-id="139" style="width: 100%; height: 100%; position: relative;"><canvas data-jscall-id="140" height="450px" data-lm-suppress-shortcuts="true" width="600px" data-jp-suppress-context-menu tabindex="0" style="display: block"></canvas><div data-jscall-id="141" class="wglmakie-spinner"></div></div></span></div></div></div></div></div></div><div data-jscall-id="148" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="149" id="37c0d779-90d4-44fc-baa1-225a28f40d14" class="cell-editor-container editor-collapsed"><div data-jscall-id="150" id="37c0d779-90d4-44fc-baa1-225a28f40d14-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="151" class=" style_7" style=""><div data-jscall-id="152" id="37c0d779-90d4-44fc-baa1-225a28f40d14-hover" class="hover-buttons"><button data-jscall-id="153" class="small-button toggle-button" onclick=""><img data-jscall-id="154" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="155" class="small-button toggle-button" onclick=""><img data-jscall-id="156" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="157" class="small-button toggle-button active" onclick=""><img data-jscall-id="158" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="159" class="small-button" onclick=""><img data-jscall-id="160" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="161" id="37c0d779-90d4-44fc-baa1-225a28f40d14-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="162"><div data-jscall-id="163" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="165"><div data-jscall-id="166" class="cell-logging hide-horizontal"><span data-jscall-id="167"></span></div></div><img data-jscall-id="168" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="169" tabindex="0"><div data-jscall-id="164" class="cell-output cell-output-markdown "><div data-jscall-id="174"><div data-jscall-id="subsession-application-dom" id="c9e98239-658e-460d-a6cd-52ba071fa6ba" class="bonito-fragment"><div data-jscall-id="175"><style data-jscall-id="176"></style></div><div data-jscall-id="177"><script data-jscall-id="178" type="module">Bonito.init_session("c9e98239-658e-460d-a6cd-52ba071fa6ba", null, "sub", false);
+</script><span data-jscall-id="170"><div data-jscall-id="171" class="markdown-body"><h2 data-jscall-id="172" id="Test 2: Multiple Rays from Different Positions">Test 2: Multiple Rays from Different Positions</h2><p data-jscall-id="173">Test multiple rays to ensure both functions work correctly.</p></div></span></div></div></div></div></div></div><div data-jscall-id="179" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="180" id="38c1a82e-821f-43b7-b70c-e73a0cf7ba07" class="cell-editor-container"><div data-jscall-id="181" id="38c1a82e-821f-43b7-b70c-e73a0cf7ba07-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="182" class=" style_7" style=""><div data-jscall-id="183" id="38c1a82e-821f-43b7-b70c-e73a0cf7ba07-hover" class="hover-buttons"><button data-jscall-id="184" class="small-button toggle-button active" onclick=""><img data-jscall-id="185" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="186" class="small-button toggle-button" onclick=""><img data-jscall-id="187" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="188" class="small-button toggle-button active" onclick=""><img data-jscall-id="189" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="190" class="small-button" onclick=""><img data-jscall-id="191" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="192" id="38c1a82e-821f-43b7-b70c-e73a0cf7ba07-card-content" class="cell-editor " style="position: relative;"><div data-jscall-id="193"><div data-jscall-id="194" class="monaco-editor-div language-julia"></div></div><div data-jscall-id="196"><div data-jscall-id="197" class="cell-logging hide-horizontal"><span data-jscall-id="198"></span></div></div><img data-jscall-id="199" src="bonito/svg/julia-logo8054366999792083566.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="200" tabindex="0"><div data-jscall-id="195" class="cell-output cell-output-julia "><div data-jscall-id="205"><div data-jscall-id="subsession-application-dom" id="29eb9717-9db9-4414-be42-2003d9de965e" class="bonito-fragment"><div data-jscall-id="206"><style data-jscall-id="207"></style><style data-jscall-id="208">.wglmakie-spinner {
+  animation: wglmakie-spin 1.0s linear infinite;
+  position: absolute;
+  left: 50%;
+  z-index: 1000;
+  border-radius: 50%;
+  width: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  transform: translate(-50%, -50%);
+  border-top: 4px solid currentColor;
+  height: 40px;
+  pointer-events: none;
+  top: 50%;
+}
+@keyframes wglmakie-spin {
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+</style></div><div data-jscall-id="209"><script data-jscall-id="210" type="module">Bonito.init_session("29eb9717-9db9-4414-be42-2003d9de965e", Bonito.fetch_binary('bonito/bin/2826dac218e2a30d75f53bace9444e31adedde95-12432628230490008778.bin'), "sub", false);
+</script><span data-jscall-id="201"><div data-jscall-id="202" style="width: 100%; height: 100%; position: relative;"><canvas data-jscall-id="203" height="450px" data-lm-suppress-shortcuts="true" width="600px" data-jp-suppress-context-menu tabindex="0" style="display: block"></canvas><div data-jscall-id="204" class="wglmakie-spinner"></div></div></span></div></div></div></div></div></div><div data-jscall-id="211" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="212" id="64362496-05ac-4e75-996a-dc44bbb60085" class="cell-editor-container editor-collapsed"><div data-jscall-id="213" id="64362496-05ac-4e75-996a-dc44bbb60085-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="214" class=" style_7" style=""><div data-jscall-id="215" id="64362496-05ac-4e75-996a-dc44bbb60085-hover" class="hover-buttons"><button data-jscall-id="216" class="small-button toggle-button" onclick=""><img data-jscall-id="217" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="218" class="small-button toggle-button" onclick=""><img data-jscall-id="219" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="220" class="small-button toggle-button active" onclick=""><img data-jscall-id="221" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="222" class="small-button" onclick=""><img data-jscall-id="223" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="224" id="64362496-05ac-4e75-996a-dc44bbb60085-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="225"><div data-jscall-id="226" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="228"><div data-jscall-id="229" class="cell-logging hide-horizontal"><span data-jscall-id="230"></span></div></div><img data-jscall-id="231" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="232" tabindex="0"><div data-jscall-id="227" class="cell-output cell-output-markdown "><div data-jscall-id="237"><div data-jscall-id="subsession-application-dom" id="4139efe3-c97a-46af-9237-f87907c795fd" class="bonito-fragment"><div data-jscall-id="238"><style data-jscall-id="239"></style></div><div data-jscall-id="240"><script data-jscall-id="241" type="module">Bonito.init_session("4139efe3-c97a-46af-9237-f87907c795fd", null, "sub", false);
+</script><span data-jscall-id="233"><div data-jscall-id="234" class="markdown-body"><h2 data-jscall-id="235" id="Test 3: Complex Scene">Test 3: Complex Scene</h2><p data-jscall-id="236">Demonstrate ray tracing through a complex scene with many overlapping objects.</p></div></span></div></div></div></div></div></div><div data-jscall-id="242" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="243" id="3d554591-25ea-4176-ac1f-5e998997594a" class="cell-editor-container"><div data-jscall-id="244" id="3d554591-25ea-4176-ac1f-5e998997594a-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="245" class=" style_7" style=""><div data-jscall-id="246" id="3d554591-25ea-4176-ac1f-5e998997594a-hover" class="hover-buttons"><button data-jscall-id="247" class="small-button toggle-button active" onclick=""><img data-jscall-id="248" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="249" class="small-button toggle-button" onclick=""><img data-jscall-id="250" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="251" class="small-button toggle-button active" onclick=""><img data-jscall-id="252" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="253" class="small-button" onclick=""><img data-jscall-id="254" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="255" id="3d554591-25ea-4176-ac1f-5e998997594a-card-content" class="cell-editor " style="position: relative;"><div data-jscall-id="256"><div data-jscall-id="257" class="monaco-editor-div language-julia"></div></div><div data-jscall-id="259"><div data-jscall-id="260" class="cell-logging hide-horizontal"><span data-jscall-id="261"></span></div></div><img data-jscall-id="262" src="bonito/svg/julia-logo8054366999792083566.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="263" tabindex="0"><div data-jscall-id="258" class="cell-output cell-output-julia "><div data-jscall-id="268"><div data-jscall-id="subsession-application-dom" id="2e219b37-7ff5-4459-82bd-b10b036aaf6e" class="bonito-fragment"><div data-jscall-id="269"><style data-jscall-id="270"></style><style data-jscall-id="271">.wglmakie-spinner {
+  animation: wglmakie-spin 1.0s linear infinite;
+  position: absolute;
+  left: 50%;
+  z-index: 1000;
+  border-radius: 50%;
+  width: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  transform: translate(-50%, -50%);
+  border-top: 4px solid currentColor;
+  height: 40px;
+  pointer-events: none;
+  top: 50%;
+}
+@keyframes wglmakie-spin {
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+</style></div><div data-jscall-id="272"><script data-jscall-id="273" type="module">Bonito.init_session("2e219b37-7ff5-4459-82bd-b10b036aaf6e", Bonito.fetch_binary('bonito/bin/eac4cfee7289d858ecc6f169da0477ba5725f8c7-12264151395038338334.bin'), "sub", false);
+</script><span data-jscall-id="264"><div data-jscall-id="265" style="width: 100%; height: 100%; position: relative;"><canvas data-jscall-id="266" height="450px" data-lm-suppress-shortcuts="true" width="600px" data-jp-suppress-context-menu tabindex="0" style="display: block"></canvas><div data-jscall-id="267" class="wglmakie-spinner"></div></div></span></div></div></div></div></div></div><div data-jscall-id="274" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="275" id="6b8bb4e2-58ca-428c-9f20-0a770a37f88f" class="cell-editor-container editor-collapsed"><div data-jscall-id="276" id="6b8bb4e2-58ca-428c-9f20-0a770a37f88f-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="277" class=" style_7" style=""><div data-jscall-id="278" id="6b8bb4e2-58ca-428c-9f20-0a770a37f88f-hover" class="hover-buttons"><button data-jscall-id="279" class="small-button toggle-button" onclick=""><img data-jscall-id="280" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="281" class="small-button toggle-button" onclick=""><img data-jscall-id="282" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="283" class="small-button toggle-button active" onclick=""><img data-jscall-id="284" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="285" class="small-button" onclick=""><img data-jscall-id="286" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="287" id="6b8bb4e2-58ca-428c-9f20-0a770a37f88f-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="288"><div data-jscall-id="289" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="291"><div data-jscall-id="292" class="cell-logging hide-horizontal"><span data-jscall-id="293"></span></div></div><img data-jscall-id="294" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="295" tabindex="0"><div data-jscall-id="290" class="cell-output cell-output-markdown "><div data-jscall-id="320"><div data-jscall-id="subsession-application-dom" id="b8019f8a-71f4-419c-b686-6cc4e143677f" class="bonito-fragment"><div data-jscall-id="321"><style data-jscall-id="322">.style_2 {
+  list-style-type: disc;
+}
+</style></div><div data-jscall-id="323"><script data-jscall-id="324" type="module">Bonito.init_session("b8019f8a-71f4-419c-b686-6cc4e143677f", null, "sub", false);
+</script><span data-jscall-id="296"><div data-jscall-id="297" class="markdown-body"><p data-jscall-id="298"><strong data-jscall-id="299">Key Findings:</strong></p><ul data-jscall-id="300" class=" style_2" style=""><li data-jscall-id="301"><p data-jscall-id="302"><code data-jscall-id="303">closest_hit</code> continues searching and updates ray&#39;s <code data-jscall-id="304">t_max</code> to find the nearest intersection</p></li><li data-jscall-id="305"><p data-jscall-id="306"><code data-jscall-id="307">any_hit</code> exits on the <strong data-jscall-id="308">first</strong> intersection during TLAS traversal &#40;useful for shadow rays&#41;</p></li><li data-jscall-id="309"><p data-jscall-id="310">Both always agree on <strong data-jscall-id="311">whether</strong> a hit occurred &#40;hit vs miss&#41;</p></li><li data-jscall-id="312"><p data-jscall-id="313"><code data-jscall-id="314">any_hit</code> is typically faster than <code data-jscall-id="315">closest_hit</code> due to early termination</p></li></ul><h2 data-jscall-id="316" id="Performance Comparison">Performance Comparison</h2><p data-jscall-id="317">Compare the performance of <code data-jscall-id="318">closest_hit</code> vs <code data-jscall-id="319">any_hit</code>.</p></div></span></div></div></div></div></div></div><div data-jscall-id="325" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="326" id="f40a1ba6-7355-467a-8e0e-20b84daef596" class="cell-editor-container"><div data-jscall-id="327" id="f40a1ba6-7355-467a-8e0e-20b84daef596-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="328" class=" style_7" style=""><div data-jscall-id="329" id="f40a1ba6-7355-467a-8e0e-20b84daef596-hover" class="hover-buttons"><button data-jscall-id="330" class="small-button toggle-button active" onclick=""><img data-jscall-id="331" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="332" class="small-button toggle-button" onclick=""><img data-jscall-id="333" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="334" class="small-button toggle-button active" onclick=""><img data-jscall-id="335" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="336" class="small-button" onclick=""><img data-jscall-id="337" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="338" id="f40a1ba6-7355-467a-8e0e-20b84daef596-card-content" class="cell-editor " style="position: relative;"><div data-jscall-id="339"><div data-jscall-id="340" class="monaco-editor-div language-julia"></div></div><div data-jscall-id="342"><div data-jscall-id="343" class="cell-logging hide-horizontal"><span data-jscall-id="344"></span></div></div><img data-jscall-id="345" src="bonito/svg/julia-logo8054366999792083566.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="346" tabindex="0"><div data-jscall-id="341" class="cell-output cell-output-julia "><div data-jscall-id="348"><div data-jscall-id="subsession-application-dom" id="06a02df8-3741-4323-a5c4-97fcdcdbf6d7" class="bonito-fragment"><div data-jscall-id="349"><style data-jscall-id="350"></style></div><div data-jscall-id="351"><script data-jscall-id="352" type="module">Bonito.init_session("06a02df8-3741-4323-a5c4-97fcdcdbf6d7", null, "sub", false);
+</script><span data-jscall-id="347"><span data-jscall-id="353" class="text-plain" style="white-space: pre-wrap">render_io &#40;generic function with 1 method&#41;</span></span></div></div></div></div></div></div><div data-jscall-id="354" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="355" id="6d1aa94e-e6f8-4a93-b61d-05317df0ee35" class="cell-editor-container"><div data-jscall-id="356" id="6d1aa94e-e6f8-4a93-b61d-05317df0ee35-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="357" class=" style_7" style=""><div data-jscall-id="358" id="6d1aa94e-e6f8-4a93-b61d-05317df0ee35-hover" class="hover-buttons"><button data-jscall-id="359" class="small-button toggle-button active" onclick=""><img data-jscall-id="360" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="361" class="small-button toggle-button" onclick=""><img data-jscall-id="362" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="363" class="small-button toggle-button active" onclick=""><img data-jscall-id="364" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="365" class="small-button" onclick=""><img data-jscall-id="366" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="367" id="6d1aa94e-e6f8-4a93-b61d-05317df0ee35-card-content" class="cell-editor " style="position: relative;"><div data-jscall-id="368"><div data-jscall-id="369" class="monaco-editor-div language-julia"></div></div><div data-jscall-id="371"><div data-jscall-id="372" class="cell-logging hide-horizontal"><span data-jscall-id="373"></span></div></div><img data-jscall-id="374" src="bonito/svg/julia-logo8054366999792083566.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="375" tabindex="0"><div data-jscall-id="370" class="cell-output cell-output-julia "><div data-jscall-id="393"><div data-jscall-id="subsession-application-dom" id="b5859736-6ab4-4f27-9e1b-081f736dfbfa" class="bonito-fragment"><div data-jscall-id="394"><style data-jscall-id="395"></style><style data-jscall-id="396">.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Arial, sans-serif;
+}
+.table-header {
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+  padding: 8px;
+  background-color: #f5f5f5;
+  border: 1px solid #ddd;
+  user-select: none;
+}
+.table-header:hover {
+  background-color: #e9e9e9;
+}
+.table-cell {
+  text-align: left;
+  padding: 8px;
+  border: 1px solid #ddd;
+}
+.table-row:hover .table-cell {
+  background-color: #f9f9f9;
+}
+.cell-good {
+  background-color: #d4edda;
+  color: #155724;
+}
+.cell-bad {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+.cell-neutral {
+  background-color: #fff3cd;
+  color: #856404;
+}
+.cell-default {
+  background-color: white;
+  color: black;
+}
+.table-container {
+  overflow-x: auto;
+}
+</style></div><div data-jscall-id="397"><script data-jscall-id="398" type="module">Bonito.init_session("b5859736-6ab4-4f27-9e1b-081f736dfbfa", Bonito.fetch_binary('bonito/bin/05aa45642c781f327862639b18f35d745d2a1a9a-1844924198122808697.bin'), "sub", false);
+</script><span data-jscall-id="376"><div data-jscall-id="377"><div data-jscall-id="378" class="table-container"><table data-jscall-id="379" class="comparison-table "><thead data-jscall-id="380"><tr data-jscall-id="381"><th data-jscall-id="382" class="table-header" data-column="0">Method</th><th data-jscall-id="383" class="table-header" data-column="1">Time_μs</th></tr></thead><tbody data-jscall-id="384"><tr data-jscall-id="385" class="table-row" data-row="0"><td data-jscall-id="386" class="table-cell cell-default" data-value="closest_hit" style="">closest_hit</td><td data-jscall-id="387" class="table-cell cell-default" data-value="&#60;pre data-jscall-id=&#34;388&#34; style=&#34;font-size: 10px&#34;&#62;&#60;span&#62;BenchmarkTools.Trial: 10000 samples with 213 evaluations per sample.&#10; Range (min … max):  348.648 ns …  1.818 μs  ┊ GC (min … max): 0.00% … 0.00%&#10; Time  (median):     354.103 ns              ┊ GC (median):    0.00%&#10; Time  (mean ± σ):   369.250 ns ± 64.889 ns  ┊ GC (mean ± σ):  0.00% ± 0.00%&#10;&#10;  ▅█▃▁▁▁ ▂▄▃▂▁   ▃▂▁                                           ▁&#10;  ████████████████████▇█▇█▇▆▆▆▆▆▅▆▅▅▄▅▅▄▄▁▃▄▁▄▃▄▃▄▄▅▃▄▁▄▁▄▃▅▄▃ █&#10;  349 ns        Histogram: log(frequency) by time       571 ns &#38;lt;&#10;&#10; Memory estimate: 0 bytes, allocs estimate: 0.&#60;/span&#62;&#60;/pre&#62;" style=""><pre data-jscall-id="388" style="font-size: 10px"><span>BenchmarkTools.Trial: 10000 samples with 213 evaluations per sample.
+ Range (min … max):  348.648 ns …  1.818 μs  ┊ GC (min … max): 0.00% … 0.00%
+ Time  (median):     354.103 ns              ┊ GC (median):    0.00%
+ Time  (mean ± σ):   369.250 ns ± 64.889 ns  ┊ GC (mean ± σ):  0.00% ± 0.00%
+
+  ▅█▃▁▁▁ ▂▄▃▂▁   ▃▂▁                                           ▁
+  ████████████████████▇█▇█▇▆▆▆▆▆▅▆▅▅▄▅▅▄▄▁▃▄▁▄▃▄▃▄▄▅▃▄▁▄▁▄▃▅▄▃ █
+  349 ns        Histogram: log(frequency) by time       571 ns &lt;
+
+ Memory estimate: 0 bytes, allocs estimate: 0.</span></pre></td></tr><tr data-jscall-id="389" class="table-row" data-row="1"><td data-jscall-id="390" class="table-cell cell-default" data-value="any_hit" style="">any_hit</td><td data-jscall-id="391" class="table-cell cell-default" data-value="&#60;pre data-jscall-id=&#34;392&#34; style=&#34;font-size: 10px&#34;&#62;&#60;span&#62;BenchmarkTools.Trial: 10000 samples with 219 evaluations per sample.&#10; Range (min … max):  339.324 ns … 537.114 ns  ┊ GC (min … max): 0.00% … 0.00%&#10; Time  (median):     344.721 ns               ┊ GC (median):    0.00%&#10; Time  (mean ± σ):   347.503 ns ±  10.680 ns  ┊ GC (mean ± σ):  0.00% ± 0.00%&#10;&#10;  ▅▁▃▆▇██▇▆▃▂▁                       ▁▁▂▃▂▂▁▁▁                  ▂&#10;  ████████████▇▆▆█▆█▇▆▆▅▅▄▄▅▅▅▅▅▁▄▅▆▇█████████▇▇▇▇▆▆▆▆▆▆▅▅▅▄▅▆▆ █&#10;  339 ns        Histogram: log(frequency) by time        393 ns &#38;lt;&#10;&#10; Memory estimate: 0 bytes, allocs estimate: 0.&#60;/span&#62;&#60;/pre&#62;" style=""><pre data-jscall-id="392" style="font-size: 10px"><span>BenchmarkTools.Trial: 10000 samples with 219 evaluations per sample.
+ Range (min … max):  339.324 ns … 537.114 ns  ┊ GC (min … max): 0.00% … 0.00%
+ Time  (median):     344.721 ns               ┊ GC (median):    0.00%
+ Time  (mean ± σ):   347.503 ns ±  10.680 ns  ┊ GC (mean ± σ):  0.00% ± 0.00%
+
+  ▅▁▃▆▇██▇▆▃▂▁                       ▁▁▂▃▂▂▁▁▁                  ▂
+  ████████████▇▆▆█▆█▇▆▆▅▅▄▄▅▅▅▅▅▁▄▅▆▇█████████▇▇▇▇▆▆▆▆▆▆▅▅▅▄▅▆▆ █
+  339 ns        Histogram: log(frequency) by time        393 ns &lt;
+
+ Memory estimate: 0 bytes, allocs estimate: 0.</span></pre></td></tr></tbody></table></div></div></span></div></div></div></div></div></div><div data-jscall-id="399" class="cell-menu-proximity-area"></div></div></div><div data-jscall-id="400" id="ea37ed24-da5f-4ae4-b5e1-edda71c465a7" class="cell-editor-container editor-collapsed"><div data-jscall-id="401" id="ea37ed24-da5f-4ae4-b5e1-edda71c465a7-container" class=" style_7" style="" tabindex="0"><div data-jscall-id="402" class=" style_7" style=""><div data-jscall-id="403" id="ea37ed24-da5f-4ae4-b5e1-edda71c465a7-hover" class="hover-buttons"><button data-jscall-id="404" class="small-button toggle-button" onclick=""><img data-jscall-id="405" src="bonito/svg/code11445615257545032109.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="406" class="small-button toggle-button" onclick=""><img data-jscall-id="407" src="bonito/svg/terminal2965642987367512812.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="408" class="small-button toggle-button active" onclick=""><img data-jscall-id="409" src="bonito/svg/graph7845042901975279189.svg" class="codicon  style_4" style="" /></button><button data-jscall-id="410" class="small-button" onclick=""><img data-jscall-id="411" src="bonito/svg/close4074125655421221306.svg" class="codicon  style_5" style="" /></button></div><div data-jscall-id="412" id="ea37ed24-da5f-4ae4-b5e1-edda71c465a7-card-content" class="cell-editor hide-vertical" style="position: relative;"><div data-jscall-id="413"><div data-jscall-id="414" class="monaco-editor-div language-markdown hide-horizontal"></div></div><div data-jscall-id="416"><div data-jscall-id="417" class="cell-logging hide-horizontal"><span data-jscall-id="418"></span></div></div><img data-jscall-id="419" src="bonito/svg/markdown13828436000741245850.svg" class="codicon small-language-icon style_6" style="" /></div><div data-jscall-id="420" tabindex="0"><div data-jscall-id="415" class="cell-output cell-output-markdown "><div data-jscall-id="477"><div data-jscall-id="subsession-application-dom" id="935486b5-8cec-4cf8-8bbf-9f72985e535a" class="bonito-fragment"><div data-jscall-id="478"><style data-jscall-id="479">.style_3 {
+  list-style-type: disc;
+}
+</style></div><div data-jscall-id="480"><script data-jscall-id="481" type="module">Bonito.init_session("935486b5-8cec-4cf8-8bbf-9f72985e535a", null, "sub", false);
+</script><span data-jscall-id="421"><div data-jscall-id="422" class="markdown-body"><h2 data-jscall-id="423" id="Summary">Summary</h2><p data-jscall-id="424">This document demonstrated:</p><ol data-jscall-id="425" class=" style_3" style=""><li data-jscall-id="426"><p data-jscall-id="427"><strong data-jscall-id="428"><code data-jscall-id="429">trace_rays</code></strong> - A convenient function for tracing rays against a TLAS and collecting results for visualization</p><ul data-jscall-id="430" class=" style_3" style=""><li data-jscall-id="431"><p data-jscall-id="432">Returns a <code data-jscall-id="433">RayIntersectionResult</code> bundling rays, hit data, and the TLAS</p></li><li data-jscall-id="434"><p data-jscall-id="435">Automatically builds a <code data-jscall-id="436">StaticTLAS</code> for traversal</p></li></ul></li><li data-jscall-id="437"><p data-jscall-id="438"><strong data-jscall-id="439">Makie visualization recipe</strong> - Automatic visualization via <code data-jscall-id="440">plot&#40;result&#41;</code></p><ul data-jscall-id="441" class=" style_3" style=""><li data-jscall-id="442"><p data-jscall-id="443">Automatically renders TLAS geometry, rays, and hit points</p></li><li data-jscall-id="444"><p data-jscall-id="445">Customizable colors, transparency, markers, and labels</p></li><li data-jscall-id="446"><p data-jscall-id="447">Works with any Makie backend &#40;GLMakie, WGLMakie, CairoMakie&#41;</p></li></ul></li><li data-jscall-id="448"><p data-jscall-id="449"><strong data-jscall-id="450"><code data-jscall-id="451">closest_hit</code></strong> correctly identifies the nearest intersection among multiple overlapping primitives</p><ul data-jscall-id="452" class=" style_3" style=""><li data-jscall-id="453"><p data-jscall-id="454">Returns: <code data-jscall-id="455">&#40;hit_found::Bool, triangle::Triangle, distance::Float32, bary_coords::SVector&#123;3,Float32&#125;, instance_id::UInt32&#41;</code></p></li><li data-jscall-id="456"><p data-jscall-id="457">Use <code data-jscall-id="458">sum&#40;bary_coords .* triangle.vertices&#41;</code> to convert to world-space hit point</p></li></ul></li><li data-jscall-id="459"><p data-jscall-id="460"><strong data-jscall-id="461"><code data-jscall-id="462">any_hit</code></strong> efficiently determines if any intersection exists, exiting early</p><ul data-jscall-id="463" class=" style_3" style=""><li data-jscall-id="464"><p data-jscall-id="465">Returns: Same format as <code data-jscall-id="466">closest_hit</code></p></li><li data-jscall-id="467"><p data-jscall-id="468">Can exit early on first hit found, making it faster for occlusion testing</p></li></ul></li><li data-jscall-id="469"><p data-jscall-id="470">Both functions handle miss cases correctly &#40;returning <code data-jscall-id="471">hit_found&#61;false</code>&#41;</p></li><li data-jscall-id="472"><p data-jscall-id="473"><code data-jscall-id="474">any_hit</code> is typically faster than <code data-jscall-id="475">closest_hit</code> due to early termination</p></li></ol><p data-jscall-id="476">All tests passed&#33; ✓</p></div></span></div></div></div></div></div></div><div data-jscall-id="482" class="cell-menu-proximity-area"></div></div></div></div></div></div></div></div></div></div></div></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="index.html">« Home</a><a class="docs-footer-nextpage" href="raytracing_tutorial.html">Ray Tracing Tutorial »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 4 December 2026 11:28">Friday 4 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
