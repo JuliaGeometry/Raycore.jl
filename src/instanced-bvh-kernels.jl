@@ -349,13 +349,13 @@ end
 KA.@kernel function calculate_tlas_morton_codes_kernel!(
     morton_codes,
     @Const(bounds),
-    scene_min,
-    scene_extent
+    @Const(scene_bounds)
 )
     i = @index(Global, Linear)
     @inbounds b = bounds[i]
+    @inbounds scene = scene_bounds[1]
     center = 0.5f0 * (b.p_min + b.p_max)
-    @inbounds morton_codes[i] = morton_code_30bit((center - scene_min) ./ scene_extent)
+    @inbounds morton_codes[i] = morton_code_30bit((center - scene.p_min) ./ morton_extent(scene))
 end
 
 """

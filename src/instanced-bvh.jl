@@ -1495,18 +1495,15 @@ refit_by_depth(backend) = false
 function refit_depths!(nodes, n, leaves, backend)
     depths = KA.allocate(backend, Int32, n - 1)
     bvh_node_depths!(backend)(depths, nodes; ndrange = n - 1)
-    deepest = AK.maximum(depths)
+    deepest = only(Array(AK.maximum(depths; dims=1)))
     for level in deepest:-Int32(1):Int32(0)
         refit_bvh_depth!(backend)(nodes, depths, level, Int32(n), leaves; ndrange = n - 1)
     end
     return nothing
 end
 
-"""
-The interior boxes of the LBVH `nodes`, refit bottom-up from its `n` filled leaves,
-which hold `leaves`; returns the root's box.
-"""
-function refit_lbvh!(nodes, n::Integer, leaves, backend)
+"""Refit the interior boxes of the LBVH bottom-up from its filled leaves."""
+function refit_lbvh_nodes!(nodes, n::Integer, leaves, backend)
     # The leaf writes must be visible before the cross-workgroup atomic refit.
     KA.synchronize(backend)
     if n > 1
@@ -1518,6 +1515,12 @@ function refit_lbvh!(nodes, n::Integer, leaves, backend)
         end
         KA.synchronize(backend)
     end
+    return nothing
+end
+
+"""Refit the LBVH and return its root box."""
+function refit_lbvh!(nodes, n::Integer, leaves, backend)
+    refit_lbvh_nodes!(nodes, n, leaves, backend)
     root = Array(nodes[1:1])[1]
     return node_aabb(leaves, root, is_interior(root))
 end
@@ -1594,19 +1597,18 @@ function build_tlas_topology(blas_array, instances, backend, procedural_boxes=no
 
     bounds = KA.allocate(backend, Bounds3, n)
     compute_tlas_bounds_kernel!(backend)(bounds, instances, blas_array, procedural_boxes; ndrange=n)
-    scene_aabb = AK.mapreduce(identity, ∪, bounds; init=Bounds3(), neutral=Bounds3())
+    scene_bounds = AK.mapreduce(identity, ∪, bounds; dims=1, init=Bounds3(), neutral=Bounds3())
 
     morton_codes = KA.allocate(backend, UInt32, n)
-    calculate_tlas_morton_codes_kernel!(backend)(morton_codes, bounds, scene_aabb.p_min,
-                                                 morton_extent(scene_aabb), ndrange=n)
+    calculate_tlas_morton_codes_kernel!(backend)(morton_codes, bounds, scene_bounds; ndrange=n)
     # The permutation, not a key-value sort: on Lava, `merge_sort_by_key!` with a 64-bit
     # payload has corrupted it, which sent leaf creation out of bounds.
     sorted_indices, morton_codes = sort_morton(morton_codes, backend)
 
     nodes = lbvh_topology(backend, morton_codes, n)
     create_tlas_leaf_nodes_kernel!(backend)(nodes, sorted_indices, bounds, Int32(n); ndrange=n)
-    root_aabb = refit_lbvh!(nodes, n, BoxLeaves(), backend)
-    return (nodes, root_aabb)
+    refit_lbvh_nodes!(nodes, n, BoxLeaves(), backend)
+    return (nodes, only(Array(scene_bounds)))
 end
 
 """
