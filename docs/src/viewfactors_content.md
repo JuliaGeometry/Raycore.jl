@@ -49,7 +49,9 @@ function tlas_to_mesh(tlas)
     GeometryBasics.mesh(verts, fs; normal=norms)
 end
 world_mesh = tlas_to_mesh(tlas)
-N = length(tlas.all_blas_prims)
+indices = Raycore.analysis_face_indices(tlas.all_blas_prims)
+face_order = [indices[tri.metadata] for tri in tlas.all_blas_prims]
+N = length(face_order)
 
 # Visualize the scene
 f, ax, pl = mesh(world_mesh, color=:teal, axis=(show_axis=false,))
@@ -65,7 +67,7 @@ View factors quantify how much each surface "sees" every other surface - essenti
 viewf_matrix = view_factors(tlas, rays_per_triangle=20)
 
 # Sum up total view factor per face
-viewfacts = map(i -> Float32(sum(view(viewf_matrix, :, i))), 1:N)
+viewfacts = map(i -> Float32(sum(view(viewf_matrix, :, i))), face_order)
 
 # Visualize
 per_face_vf = FaceView(viewfacts, [GLTriangleFace(i) for i in 1:N])
@@ -88,7 +90,7 @@ viewdir = normalize(ax.scene.camera.view_direction[])
 illum = get_illumination(tlas, viewdir; grid_size=10)
 
 # Visualize
-pf = FaceView(illum, [GLTriangleFace(i) for i in 1:N])
+pf = FaceView(illum[face_order], [GLTriangleFace(i) for i in 1:N])
 illum_mesh = GeometryBasics.mesh(world_mesh, color=pf)
 mesh(illum_mesh, colormap=[:black, :yellow], colorscale=sqrt,
      shading=false, axis=(show_axis=false,))

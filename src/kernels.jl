@@ -71,6 +71,24 @@ function hits_from_grid(tlas, viewdir; grid_size=32)
     return result
 end
 
+# Preserve integer metadata already usable as a face index. Mesh construction can
+# drop degenerate triangles, so compact other labels in their first-seen order.
+function analysis_face_indices(prims)
+    labels = unique(triangle.metadata for triangle in prims)
+    if all(label -> label isa Integer && 1 <= label <= length(prims), labels)
+        return Dict(label => Int(label) for label in labels)
+    end
+    return Dict(label => index for (index, label) in enumerate(labels))
+end
+
+"""
+    view_factors(tlas; rays_per_triangle=10000)
+
+Count rays between faces. Triangles with the same metadata share a row and
+column. Integer labels in `1:length(primitives(tlas))` index the matrix directly
+when all labels fit. Otherwise labels are compacted in order of first appearance
+in the TLAS primitive array.
+"""
 function view_factors(tlas; rays_per_triangle=10000)
     prims = primitives(tlas)
     result = zeros(UInt32, length(prims), length(prims))
@@ -79,10 +97,16 @@ end
 
 function view_factors!(result, tlas, rays_per_triangle=10000)
     prims = primitives(tlas)
-    Threads.@threads for idx in eachindex(prims)
-        @inbounds begin
+    indices = analysis_face_indices(prims)
+    groups = Dict{Int,Vector{Int}}()
+    for (idx, triangle) in enumerate(prims)
+        push!(get!(Vector{Int}, groups, indices[triangle.metadata]), idx)
+    end
+
+    # Each worker owns a row, even when several triangles share metadata.
+    Threads.@threads for (tri_idx, members) in collect(groups)
+        for idx in members
             triangle = prims[idx]
-            tri_idx = triangle.metadata
             n = GB.orthogonal_vector(Vec3f, GB.Triangle(triangle.vertices...))
             normal = normalize(n)
             u, v = coordinate_system(normal)
@@ -90,9 +114,9 @@ function view_factors!(result, tlas, rays_per_triangle=10000)
                 point_on_triangle = random_triangle_point(triangle)
                 o = point_on_triangle .+ (normal .* 0.01f0)
                 ray = Ray(; o=o, d=random_hemisphere_uniform(normal, u, v))
-                hit, hit_prim, dist, _, _ = closest_hit(tlas, ray)
+                hit, hit_prim, _, _, _ = closest_hit(tlas, ray)
                 if hit
-                    hit_idx = hit_prim.metadata
+                    hit_idx = indices[hit_prim.metadata]
                     if hit_idx != tri_idx
                         result[tri_idx, hit_idx] += UInt32(1)
                     end
@@ -109,16 +133,20 @@ function get_centroid(tlas, viewdir; grid_size=32)
     return surface_points, mean(surface_points)
 end
 
+"""
+    get_illumination(tlas, viewdir; grid_size=1000)
+
+Count visible hits per face using the same metadata indexing as [`view_factors`](@ref).
+"""
 function get_illumination(tlas, viewdir; grid_size=1000)
     hits = hits_from_grid(tlas, viewdir; grid_size=grid_size)
     prims = primitives(tlas)
-    result = Dict{Int, Float32}()
+    indices = analysis_face_indices(prims)
+    result = zeros(Float32, length(prims))
     for hit in hits
         if hit.hit
-            idx = Int(hit.metadata)
-            count = get!(result, idx, 0f0)
-            result[idx] = count + 1f0
+            result[indices[hit.metadata]] += 1f0
         end
     end
-    return [get(result, idx, 0.0f0) for idx in 1:length(prims)]
+    return result
 end

@@ -805,6 +805,24 @@ end
     @test length(handles) == 2
 end
 
+@testset "Face analysis with sparse triangle metadata" begin
+    meshes = [normal_mesh(Tesselation(Sphere(Point3f(x, 0, 0), 0.5f0), 6))
+              for x in (-0.55f0, 0.55f0)]
+    tlas = TLAS(meshes, (mesh, face) -> UInt32(100 * mesh + face))
+    n = length(tlas.all_blas_prims)
+    @test maximum(triangle.metadata for triangle in tlas.all_blas_prims) > n
+
+    factors = view_factors(tlas; rays_per_triangle=20)
+    @test size(factors) == (n, n)
+    @test all(iszero, diag(factors))
+
+    direction = Vec3f(0, 0, -1)
+    hits = Raycore.hits_from_grid(tlas, direction; grid_size=10)
+    illumination = get_illumination(tlas, direction; grid_size=10)
+    @test length(illumination) == n
+    @test sum(illumination) == count(hit -> hit.hit, hits) > 0
+end
+
 # ==============================================================================
 # Dynamic Update Tests
 # ==============================================================================
