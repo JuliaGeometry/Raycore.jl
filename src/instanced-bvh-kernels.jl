@@ -52,18 +52,20 @@ kernels read nothing else of a BLAS, so they take either the BLASes themselves
     return world_aabb
 end
 
-"""GPU kernel: Compute world AABBs for all instances, storing min/max points separately."""
-KA.@kernel function compute_instance_aabbs_kernel!(
-    aabb_mins::AbstractVector{Point3f},
-    aabb_maxs::AbstractVector{Point3f},
+"""Compute the world-space bounds of all TLAS leaves in their original order."""
+KA.@kernel function compute_tlas_bounds_kernel!(
+    bounds,
     @Const(instances),
-    @Const(blas_array)
+    @Const(blas_array),
+    @Const(procedural_boxes)
 )
     i = @index(Global, Linear)
     @inbounds begin
-        b = instance_world_aabb(instances[i], blas_array)
-        aabb_mins[i] = b.p_min
-        aabb_maxs[i] = b.p_max
+        bounds[i] = if procedural_boxes === nothing || (blas_array !== nothing && i <= length(instances))
+            instance_world_aabb(instances[i], blas_array)
+        else
+            procedural_boxes[i - length(instances)]
+        end
     end
 end
 
@@ -343,18 +345,17 @@ Calculate Morton code for a single instance centroid.
     return morton_code_30bit(normalized)
 end
 
-"""GPU kernel: Calculate Morton codes for TLAS instances."""
+"""Calculate Morton codes for TLAS leaves."""
 KA.@kernel function calculate_tlas_morton_codes_kernel!(
     morton_codes,
-    @Const(instances),
-    @Const(blas_array),
+    @Const(bounds),
     scene_min,
     scene_extent
 )
     i = @index(Global, Linear)
-    @inbounds morton_codes[i] = calculate_tlas_morton_code(
-        i, instances, blas_array, scene_min, scene_extent
-    )
+    @inbounds b = bounds[i]
+    center = 0.5f0 * (b.p_min + b.p_max)
+    @inbounds morton_codes[i] = morton_code_30bit((center - scene_min) ./ scene_extent)
 end
 
 """
@@ -378,20 +379,21 @@ Create TLAS leaf node for one instance (stores world-space AABB, not triangle ve
     )
 end
 
-"""GPU kernel: Create TLAS leaf nodes."""
+"""Create TLAS leaves with an index into the combined instance and procedural order."""
 KA.@kernel function create_tlas_leaf_nodes_kernel!(
     nodes,
     @Const(sorted_indices),
-    @Const(instances),
-    @Const(blas_array),
-    n_instances::Int32
+    @Const(bounds),
+    n_leaves::Int32
 )
     i = @index(Global, Linear)
-    if i <= n_instances
-        leaf_node_idx = Int(n_instances) - 1 + i
-        @inbounds parent = nodes[leaf_node_idx].parent
-        @inbounds nodes[leaf_node_idx] = create_tlas_leaf_for_instance(
-            i, sorted_indices, instances, blas_array, parent
+    leaf = leaf_index(i, n_leaves)
+    @inbounds begin
+        index = sorted_indices[i]
+        b = bounds[index]
+        nodes[leaf] = BVHNode2(
+            b.p_min, b.p_max, Point3f(0), Point3f(0),
+            INVALID_NODE, UInt32(index - 1), nodes[leaf].parent
         )
     end
 end
@@ -474,22 +476,21 @@ KA.@kernel function update_tlas_leaf_aabbs_kernel!(
     nodes,
     @Const(instances),
     @Const(blas_array),
-    n_instances::Int32
+    n_leaves::Int32
 )
     i = @index(Global, Linear)
-    if i <= n_instances
+    if i <= n_leaves
         @inbounds begin
-            leaf_node_idx = Int(n_instances) - 1 + i
-            old_node = nodes[leaf_node_idx]
-
-            # Get the actual instance index from the leaf node (stored as 0-indexed in child1)
-            world_aabb = instance_world_aabb(instances[Int(old_node.child1) + 1], blas_array)
-
-            # Update leaf node with new AABB (preserve topology)
-            nodes[leaf_node_idx] = BVHNode2(
-                world_aabb.p_min, world_aabb.p_max, Point3f(0), Point3f(0),
-                old_node.child0, old_node.child1, old_node.parent
-            )
+            leaf = leaf_index(i, n_leaves)
+            node = nodes[leaf]
+            # Procedural boxes are world-space inputs and stay fixed during a refit.
+            if node.child1 < length(instances)
+                bounds = instance_world_aabb(instances[Int(node.child1) + 1], blas_array)
+                nodes[leaf] = BVHNode2(
+                    bounds.p_min, bounds.p_max, Point3f(0), Point3f(0),
+                    node.child0, node.child1, node.parent
+                )
+            end
         end
     end
 end

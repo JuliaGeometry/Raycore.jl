@@ -322,6 +322,8 @@ mutable struct TLAS{Backend} <: AbstractAccel
     # type varies by mesh metadata, so no tighter bound; `nothing` until the
     # first `push!` because the concrete BLAS type isn't known at construction.
     blas_array::Union{Nothing, AbstractVector}
+    # World-space AABBs indexed after the triangle instances in the top-level tree.
+    procedural_boxes::Union{Nothing, AbstractVector{Bounds3}}
 
     root_aabb::Bounds3
 
@@ -408,6 +410,7 @@ function TLAS(backend; primtype::Type = Triangle{UInt32})
         KA.allocate(backend, BVHNode2, 0),           # nodes (empty, rebuilt on sync!)
         KA.allocate(backend, InstanceDescriptor, 0), # instances (direct GPU append)
         allocate_empty_blas_array(backend),         # blas_array (GPU array of isbits BLASes)
+        nothing,                                     # procedural_boxes
         Bounds3(),                                   # root_aabb
         Dict{TLASHandle, UnitRange{Int}}(),         # handle_to_range
         Set{TLASHandle}(),                          # deleted_handles
@@ -458,6 +461,7 @@ function free!(tlas::TLAS)
     foreach(finalize, values(tlas.records))
     empty!(tlas.records)
     finalize(tlas.blas_array)
+    tlas.procedural_boxes = nothing
     for ba in tlas.blas_storage
         finalize(ba.nodes)
         finalize(ba.primitives)
@@ -1127,8 +1131,8 @@ function rebuild_bvh!(tlas::TLAS)
         compact_instances!(tlas)
     end
 
-    n = length(tlas.instances)
-    if n == 0
+    boxes = tlas.procedural_boxes
+    if isempty(tlas.instances) && boxes === nothing
         tlas.nodes = KA.allocate(tlas.backend, BVHNode2, 0)
         tlas.root_aabb = Bounds3()
         # Drain any stale flat-BLAS arrays from a previous non-empty state so
@@ -1141,7 +1145,7 @@ function rebuild_bvh!(tlas::TLAS)
 
     # Build TLAS BVH topology from existing GPU arrays
     # blas_array is only used for root_aabb (inline data, safe on Metal)
-    nodes, root_aabb = build_tlas_topology(tlas.blas_array, tlas.instances, tlas.backend)
+    nodes, root_aabb = build_tlas_topology(tlas.blas_array, tlas.instances, tlas.backend, boxes)
 
     tlas.nodes = nodes
     tlas.root_aabb = root_aabb
@@ -1152,6 +1156,25 @@ function rebuild_bvh!(tlas::TLAS)
 
     tlas.dirty = false
     return
+end
+
+"""
+    set_procedural_boxes!(tlas, boxes)
+
+Set the world-space procedural AABBs for this TLAS. Pass a vector on the
+TLAS backend, or `nothing` to remove them. `sync!` incorporates the boxes
+into the same tree as the triangle instances. The procedural visitor receives
+each leaf's original 0-based index in `boxes`.
+"""
+function set_procedural_boxes!(tlas::TLAS, boxes::Union{Nothing, AbstractVector{Bounds3}})
+    if boxes !== nothing
+        KA.get_backend(boxes) == tlas.backend ||
+            throw(ArgumentError("Procedural boxes must be on the TLAS backend"))
+        isempty(boxes) && (boxes = nothing)
+    end
+    tlas.procedural_boxes = boxes
+    tlas.dirty = true
+    return tlas
 end
 
 """Internal: Compact instances array by removing deleted handles, and compact BLASes."""
@@ -1559,30 +1582,29 @@ end
 # ==============================================================================
 
 """
-    build_tlas_topology(blas_array, instances, backend) -> (nodes, root_aabb)
+    build_tlas_topology(blas_array, instances, backend, procedural_boxes=nothing)
 
 Internal: Build TLAS BVH topology (Morton codes, sorting, tree construction, refit).
 Returns (nodes, root_aabb). Only accesses blas_array for root_aabb (inline data).
 
-`instances` must already be on the backend.
+`instances` and any `procedural_boxes` must already be on the backend.
 """
-function build_tlas_topology(blas_array, instances, backend)
-    n = length(instances)
+function build_tlas_topology(blas_array, instances, backend, procedural_boxes=nothing)
+    n = length(instances) + (procedural_boxes === nothing ? 0 : length(procedural_boxes))
 
-    aabb_mins = KA.allocate(backend, Point3f, n)
-    aabb_maxs = KA.allocate(backend, Point3f, n)
-    compute_instance_aabbs_kernel!(backend)(aabb_mins, aabb_maxs, instances, blas_array, ndrange=n)
-    scene_aabb = Bounds3(reduce((a, b) -> min.(a, b), Array(aabb_mins)), reduce((a, b) -> max.(a, b), Array(aabb_maxs)))
+    bounds = KA.allocate(backend, Bounds3, n)
+    compute_tlas_bounds_kernel!(backend)(bounds, instances, blas_array, procedural_boxes; ndrange=n)
+    scene_aabb = AK.mapreduce(identity, ∪, bounds; init=Bounds3(), neutral=Bounds3())
 
     morton_codes = KA.allocate(backend, UInt32, n)
-    calculate_tlas_morton_codes_kernel!(backend)(morton_codes, instances, blas_array, scene_aabb.p_min,
+    calculate_tlas_morton_codes_kernel!(backend)(morton_codes, bounds, scene_aabb.p_min,
                                                  morton_extent(scene_aabb), ndrange=n)
     # The permutation, not a key-value sort: on Lava, `merge_sort_by_key!` with a 64-bit
     # payload has corrupted it, which sent leaf creation out of bounds.
     sorted_indices, morton_codes = sort_morton(morton_codes, backend)
 
     nodes = lbvh_topology(backend, morton_codes, n)
-    create_tlas_leaf_nodes_kernel!(backend)(nodes, sorted_indices, instances, blas_array, Int32(n), ndrange=n)
+    create_tlas_leaf_nodes_kernel!(backend)(nodes, sorted_indices, bounds, Int32(n); ndrange=n)
     root_aabb = refit_lbvh!(nodes, n, BoxLeaves(), backend)
     return (nodes, root_aabb)
 end
@@ -1819,15 +1841,16 @@ Matches HLSL IntersectInternalNode.
     ray_inv_d::Vec3f,
     ray_o::Point3f,
     t_min::Float32,
-    t_max::Float32
+    t_max::Float32,
+    parallel = nothing
 )
     # Get child AABBs
     aabb0 = Bounds3(Point3f(node.aabb0_min...), Point3f(node.aabb0_max...))
     aabb1 = Bounds3(Point3f(node.aabb1_min...), Point3f(node.aabb1_max...))
 
     # Test both children
-    t0_min, t0_max = fast_intersect_bbox(ray_o, ray_inv_d, aabb0, t_min, t_max)
-    t1_min, t1_max = fast_intersect_bbox(ray_o, ray_inv_d, aabb1, t_min, t_max)
+    t0_min, t0_max = fast_intersect_bbox(ray_o, ray_inv_d, aabb0, t_min, t_max, parallel)
+    t1_min, t1_max = fast_intersect_bbox(ray_o, ray_inv_d, aabb1, t_min, t_max, parallel)
 
     # Determine which children to traverse
     traverse0 = (t0_min <= t0_max) ? node.child0 : INVALID_NODE
@@ -1853,7 +1876,8 @@ Matches HLSL fast_intersect_bbox.
     ray_inv_d::Vec3f,
     bbox::Bounds3,
     t_min::Float32,
-    t_max::Float32
+    t_max::Float32,
+    parallel = nothing
 )
     oxinvdir = -ray_o .* ray_inv_d
     f = bbox.p_max .* ray_inv_d .+ oxinvdir
@@ -1865,6 +1889,12 @@ Matches HLSL fast_intersect_bbox.
     # face that starts on its plane (0 * Inf), where any answer is acceptable.
     tmax_vec = max_fast.(f, n)
     tmin_vec = min_fast.(f, n)
+
+    if parallel !== nothing
+        inside = (bbox.p_min .<= ray_o) .& (ray_o .<= bbox.p_max)
+        tmin_vec = ifelse.(parallel, ifelse.(inside, -Inf32, Inf32), tmin_vec)
+        tmax_vec = ifelse.(parallel, ifelse.(inside, Inf32, -Inf32), tmax_vec)
+    end
 
     max_t = min_fast(min_fast(min_fast(tmax_vec[1], tmax_vec[2]), tmax_vec[3]), t_max)
     min_t = max_fast(max_fast(max_fast(tmin_vec[1], tmin_vec[2]), tmin_vec[3]), t_min)
@@ -1976,7 +2006,7 @@ end
 @inline everything(::InstanceDescriptor) = true
 
 """
-    traverse(visit, state, tlas::StaticTLAS, ray::AbstractRay, mask, enters = everything) -> state
+    traverse(visit, state, tlas::StaticTLAS, ray, mask, enters=everything, visit_box=nothing)
 
 Walk the two-level BVH along `ray` and hand every triangle it intersects to
 `visit(state, t, u, v, instance, primitive, custom) -> (state, t_max, done)`: the
@@ -1986,6 +2016,11 @@ primitive's in its BLAS, and the instance's custom index. The walk goes on with
 last `state`. What [`closest_hit_record`](@ref), [`any_hit_record`](@ref) and
 [`transparent_hits`](@ref) differ in is their `visit` and which instances they
 enter.
+
+For a procedural leaf, call `visit_box(state, ray, entry, exit, primitive, t_max)`
+with its clipped ray interval and 0-based index in the procedural boxes. The
+visitor returns the updated state, ray limit, and stop flag. With no visitor,
+procedural leaves are skipped.
 
 `mask` is the ray's cull mask: an instance takes part only when its own mask
 (`instance_mask` at `push!`) shares a bit with it, so `0xff` sees every instance
@@ -2004,13 +2039,14 @@ Algorithm (HLSL TraceRays):
 4. Report each hit in the ray's own parameter
 """
 @inline function traverse(visit::F, state, tlas::StaticTLAS, ray::AbstractRay, mask::Integer,
-                          enters::E = everything) where {F, E}
+                          enters::E = everything, visit_box::B = nothing) where {F, E, B}
     ray = check_direction(ray)
     ray_o::Point3f = ray.o
     ray_d::Vec3f = ray.d
     ray_mint::Float32 = ray.t_min
     ray_maxt::Float32 = ray.t_max
     ray_inv_d::Vec3f = safe_invdir(ray_d)  # Use safe inversion to avoid division by zero
+    parallel = visit_box === nothing ? nothing : iszero.(ray.d)
 
     # Stack for traversal (32 entries sufficient for typical BVH depths of ~20 levels)
     stack = MVector{32, UInt32}(undef)
@@ -2029,10 +2065,8 @@ Algorithm (HLSL TraceRays):
     tlas_blas_nodes = tlas.all_blas_nodes
     tlas_blas_descs = tlas.blas_descriptors
 
-    # Entry point is node 1 (1-indexed in Julia). A structure with no instances
-    # has no nodes: the traversal ends before it starts and the ray misses. It
-    # read `tlas_nodes[1]` past the end of the empty array, which lavapipe turned
-    # into a ray that never finished.
+    # Entry point is node 1 (1-indexed in Julia). A tree with no leaves has no
+    # root, so a ray misses without reading the node array.
     node_index::UInt32 = isempty(tlas_nodes) ? INVALID_NODE : UInt32(1)
 
     @inbounds while node_index != INVALID_NODE
@@ -2047,7 +2081,10 @@ Algorithm (HLSL TraceRays):
 
         if !is_leaf
             # Interior node - test both children and get ordered traversal
-            near_child, far_child = intersect_internal_node(node, ray_inv_d, ray_o, ray_mint, ray_maxt)
+            near_child, far_child = intersect_internal_node(
+                node, ray_inv_d, ray_o, ray_mint, ray_maxt,
+                current_instance < Int32(0) ? parallel : nothing
+            )
 
             # Push far child if valid
             if far_child != INVALID_NODE
@@ -2059,6 +2096,17 @@ Algorithm (HLSL TraceRays):
             if near_child != INVALID_NODE
                 node_index = near_child
                 continue
+            end
+        elseif current_instance < Int32(0) && node.child1 >= length(tlas_instances)
+            # Procedural leaves follow triangle instances in the top-level tree.
+            if visit_box !== nothing && (mask & 0xff) != 0
+                bounds = leaf_aabb(BoxLeaves(), node)
+                entry, exit = fast_intersect_bbox(ray_o, ray_inv_d, bounds, ray_mint, ray_maxt, parallel)
+                if entry <= exit
+                    primitive = node.child1 - UInt32(length(tlas_instances))
+                    state, ray_maxt, done = visit_box(state, ray, entry, exit, primitive, ray_maxt)
+                    done && return state
+                end
             end
         elseif current_instance < Int32(0)
             # Top-level leaf - transition to instance, unless the ray does not
@@ -2121,8 +2169,8 @@ ray's cull mask (see [`traverse`](@ref)).
 @inline closest_hit_record(tlas::StaticTLAS, ray::AbstractRay, mask::Integer) =
     closest_hit_record(tlas, ray, mask, everything)
 
-@inline closest_hit_record(tlas::StaticTLAS, ray::AbstractRay, mask::Integer, enters) =
-    traverse(HitRecord(), tlas, ray, mask, enters) do _, t, u, v, inst, prim, custom
+@inline closest_hit_record(tlas::StaticTLAS, ray::AbstractRay, mask::Integer, enters, visit_box=nothing) =
+    traverse(HitRecord(), tlas, ray, mask, enters, visit_box) do _, t, u, v, inst, prim, custom
         (HitRecord(t, u, v, inst, prim, custom), t, false)
     end
 
@@ -2135,8 +2183,8 @@ as opaque. Faster than [`closest_hit_record`](@ref) when only occlusion matters.
 @inline any_hit_record(tlas::StaticTLAS, ray::AbstractRay, mask::Integer) =
     any_hit_record(tlas, ray, mask, everything)
 
-@inline any_hit_record(tlas::StaticTLAS, ray::AbstractRay, mask::Integer, enters) =
-    traverse(HitRecord(), tlas, ray, mask, enters) do _, t, u, v, inst, prim, custom
+@inline any_hit_record(tlas::StaticTLAS, ray::AbstractRay, mask::Integer, enters, visit_box=nothing) =
+    traverse(HitRecord(), tlas, ray, mask, enters, visit_box) do _, t, u, v, inst, prim, custom
         (HitRecord(t, u, v, inst, prim, custom), t, true)
     end
 
@@ -2146,12 +2194,12 @@ as opaque. Faster than [`closest_hit_record`](@ref) when only occlusion matters.
 # instance blocks the ray, then the nearest hit on the others past the last one,
 # until `N` are kept. The kept hits stay out of the walks.
 @inline function transparent_hits(tlas::StaticTLAS, ray::AbstractRay, mask::Integer, ::Val{N},
-                                  limit::Integer) where {N}
+                                  limit::Integer, visit_opaque=nothing, visit_transparent=nothing) where {N}
     th = TransparentHits{N}()
-    any_hit_record(tlas, ray, mask, is_opaque).kind == HIT_MISS || return blocked(th)
+    any_hit_record(tlas, ray, mask, is_opaque, visit_opaque).kind == HIT_MISS || return blocked(th)
     r = Ray(o = ray.o, d = ray.d, t_min = Float32(ray.t_min), t_max = Float32(ray.t_max))
     for _ in 1:N
-        rec = closest_hit_record(tlas, r, mask, see_through)
+        rec = closest_hit_record(tlas, r, mask, see_through, visit_transparent)
         rec.kind == HIT_MISS && return th
         th = record(th, rec, limit)
         th.blocked && return th
@@ -2355,8 +2403,9 @@ Operates directly on the backend arrays stored in the TLAS.
 """
 function refit_tlas!(tlas::TLAS)
     tlas.transforms_dirty || return tlas
-    n = length(tlas.instances)
-    n == 0 && (tlas.transforms_dirty = false; return tlas)
+    isempty(tlas.instances) && (tlas.transforms_dirty = false; return tlas)
+    boxes = tlas.procedural_boxes
+    n = length(tlas.instances) + (boxes === nothing ? 0 : length(boxes))
     backend = tlas.backend
 
     # Update leaf node AABBs from new transforms (kernel)
