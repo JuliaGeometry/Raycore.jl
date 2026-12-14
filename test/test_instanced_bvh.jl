@@ -49,6 +49,24 @@ end
     out[1] = transparent_hits(tlas, ray, 0xff, n, limit)
 end
 
+# What `Raycore.traverse` hands its visitor along one ray, in a kernel on the
+# structure's backend: the number of hits, and each one's distance and custom
+# index in the arrays the visitor captures. `shorten` returns each hit's distance
+# as the ray's far end; the walk stops after `stop_after` hits.
+@kernel function visited_kernel!(counts, distances, customs, tlas, ray, mask, enters, stop_after, shorten)
+    counts[1] = Raycore.traverse(Int32(0), tlas, ray, mask, enters) do n, t, u, v, instance, primitive, custom
+        n += Int32(1)
+        @inbounds distances[n] = t
+        @inbounds customs[n] = custom
+        (n, shorten ? t : ray.t_max, n >= stop_after)
+    end
+end
+
+# A 2 x 2 square at height `z`, two triangles.
+quad(z) = GeometryBasics.normal_mesh(GeometryBasics.Mesh(
+    [Point3f(-1, -1, z), Point3f(1, -1, z), Point3f(1, 1, z), Point3f(-1, 1, z)],
+    [GLTriangleFace(1, 2, 3), GLTriangleFace(1, 3, 4)]))
+
 # Instance records written on the device, as a simulation would: record `i`
 # gets `transforms[i]`, `ids[i]` and `mask`.
 @kernel function write_records_kernel!(records, @Const(transforms), @Const(ids), mask)
@@ -657,9 +675,6 @@ end
     # Six see-through layers and an opaque floor under them, pushed out of order:
     # what a shadow ray through foliage onto the ground meets.
     backend = test_backend()
-    quad(z) = GeometryBasics.normal_mesh(GeometryBasics.Mesh(
-        [Point3f(-1, -1, z), Point3f(1, -1, z), Point3f(1, 1, z), Point3f(-1, 1, z)],
-        [GLTriangleFace(1, 2, 3), GLTriangleFace(1, 3, 4)]))
     tlas = Raycore.TLAS(backend)
     layers = Dict(z => push!(tlas, quad(Float32(z)), Mat4f(I); instance_id = UInt32(10 + z), opaque = false)
                   for z in (2, 5, 0, 3, 1, 4))
@@ -707,6 +722,50 @@ end
     @test !shoot().blocked
     delete!(tlas, layers[2])
     @test !set_opaque!(tlas, layers[2], true)
+end
+
+@testset "TLAS - traverse hands every hit to its visitor" begin
+    # Six layers and a floor under them, pushed out of order. The ray goes
+    # straight down and crosses one triangle of each.
+    backend = test_backend()
+    tlas = Raycore.TLAS(backend)
+    for z in (2, 5, 0, 3, 1, 4)
+        push!(tlas, quad(Float32(z)), Mat4f(I); instance_id = UInt32(10 + z))
+    end
+    push!(tlas, quad(-3f0), Mat4f(I); instance_id = UInt32(99), instance_mask = 0x02)
+    sync!(tlas)
+
+    # `(distance, custom index)` of every hit the visitor was given, in the walk's order.
+    function visited(; t_min = 0f0, t_max = 20f0, mask = 0xff, enters = inst -> true,
+                     stop_after = typemax(Int32), shorten = false)
+        counts = Adapt.adapt(backend, Int32[0])
+        distances = Adapt.adapt(backend, zeros(Float32, 8))
+        customs = Adapt.adapt(backend, zeros(UInt32, 8))
+        ray = Raycore.Ray(o = Point3f(0.1, 0.2, 10), d = Vec3f(0, 0, -1), t_min = t_min, t_max = t_max)
+        visited_kernel!(backend)(counts, distances, customs, tlas.static_tlas, ray, mask, enters,
+                                 Int32(stop_after), shorten; ndrange = 1)
+        KA.synchronize(backend)
+        n = only(Array(counts))
+        return collect(zip(Array(distances)[1:n], Array(customs)[1:n]))
+    end
+    layers = [(5f0, 15), (6f0, 14), (7f0, 13), (8f0, 12), (9f0, 11), (10f0, 10)]
+    floor = (13f0, 99)
+
+    @test sort(visited()) == [layers; floor]
+    # The ray's own range bounds the walk at both ends.
+    @test sort(visited(t_max = 12f0)) == layers
+    @test sort(visited(t_min = 7.5f0)) == [layers[4:6]; floor]
+    # The cull mask and `enters` each leave instances out.
+    @test sort(visited(mask = 0x01)) == layers
+    @test isempty(visited(mask = 0x00))
+    @test sort(visited(enters = inst -> inst.instance_id > UInt32(12))) == [layers[1:3]; floor]
+    # A returned `t_max` is the ray's far end from then on: with each hit's own
+    # distance, no later hit is farther, and the last one is the closest.
+    shortened = visited(shorten = true)
+    @test issorted(first.(shortened); rev = true) && last(shortened) == layers[1]
+    # `done` ends the walk.
+    @test length(visited(stop_after = 1)) == 1
+    @test length(visited(stop_after = 3)) == 3
 end
 
 @testset "TLAS - set_visible! keeps the instance" begin

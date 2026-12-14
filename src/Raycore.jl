@@ -137,6 +137,7 @@ export BVHNode4, BLAS4, TLAS4, build_blas4, closest_hit4, any_hit4
 export AbstractAccel, AbstractAdaptedAccel
 export closest_hit, any_hit, world_bound, trace_rays
 export HitRecord, closest_hit_record, any_hit_record, hit_primitive, TransparentHits, transparent_hits
+public traverse
 export n_instances, n_geometries, wait_for_gpu!
 
 # RT transport types (used by Mantle.HWTLAS and consumers)
