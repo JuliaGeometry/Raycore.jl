@@ -1936,9 +1936,11 @@ enough to keep in a queue and expand later with [`hit_primitive`](@ref).
 procedural payload committed). `t` is the hit's distance along the ray. For a
 triangle `a[1]` and `a[2]` are the barycentrics of its second and third vertex;
 for a generated hit `a` is the payload's running best, packed. `instance` is the
-instance's index in build order and `primitive` the primitive's index in its
-BLAS, both 0-based; `custom` is the instance's custom index (`instance_id` at
-`push!`, the record's `id`), low 24 bits.
+instance's index in build order, 0-based. `primitive` is the primitive's index
+in its BLAS as the structure counts it, from 1 in a [`StaticTLAS`](@ref) and from
+0 in a hardware structure; [`hit_primitive`](@ref) of the same structure
+resolves it. `custom` is the instance's custom index (`instance_id` at `push!`,
+the record's `id`), low 24 bits.
 """
 struct HitRecord
     t::Float32
@@ -2008,21 +2010,35 @@ end
 @inline everything(::InstanceDescriptor) = true
 
 """
-    traverse(visit, state, tlas::StaticTLAS, ray, mask, enters=everything, visit_box=nothing)
+    traverse(visit, state, tlas::StaticTLAS, ray, mask, enters=everything, visit_box=nothing) -> state
 
-Walk the two-level BVH along `ray` and hand every triangle it intersects to
-`visit(state, t, u, v, instance, primitive, custom) -> (state, t_max, done)`: the
-hit's distance and barycentrics, the instance's index (0-based) and the
-primitive's in its BLAS, and the instance's custom index. The walk goes on with
-`t_max` as the ray's far end, until `done` or the end of the BVH, and returns the
-last `state`. What [`closest_hit_record`](@ref), [`any_hit_record`](@ref) and
-[`transparent_hits`](@ref) differ in is their `visit` and which instances they
-enter.
+Walk the two-level BVH along `ray` and call `visit` for every triangle the ray
+intersects. [`closest_hit_record`](@ref), [`any_hit_record`](@ref) and
+[`transparent_hits`](@ref) are this walk with different visitors and different
+instances entered; any other query is a visitor of its own, on the host or in a
+kernel.
 
-For a procedural leaf, call `visit_box(state, ray, entry, exit, primitive, t_max)`
-with its clipped ray interval and 0-based index in the procedural boxes. The
-visitor returns the updated state, ray limit, and stop flag. With no visitor,
-procedural leaves are skipped.
+    visit(state, t, u, v, instance, primitive, custom) -> (state, t_max, done)
+
+- `t`: the hit's distance in the ray's own parameter, `ray.o + t * ray.d`.
+- `u`, `v`: the barycentrics of the triangle's second and third vertex.
+- `instance`: the instance's index in build order, 0-based.
+- `primitive`: the triangle's index in its BLAS, 1-based.
+- `custom`: the instance's custom index (`instance_id` at `push!`), low 24 bits.
+
+`HitRecord(t, u, v, instance, primitive, custom)` is the same hit as a record,
+which [`hit_primitive`](@ref) expands to the triangle in world space.
+
+The visitor returns the next state, the ray's far end from here on, and whether
+to stop. The walk reports the hits with `ray.t_min <= t <= t_max`: return `t` to
+be given only hits that are no farther, the ray's own `t_max` to be given all of
+them. Hits come in the order the walk reaches them, which is not by distance.
+`traverse` returns the last state.
+
+The state lives in registers for the whole walk, so it must stay small: a count,
+a flag, one hit. Larger results go into arrays the visitor captures. Four
+recorded hits carried through the state made a shadow ray three times slower on
+an RTX 4000 Ada, with nothing ever recorded.
 
 `mask` is the ray's cull mask: an instance takes part only when its own mask
 (`instance_mask` at `push!`) shares a bit with it, so `0xff` sees every instance
@@ -2030,15 +2046,34 @@ and `0x00` none. The same rule as the hardware structures, which only count
 the low 8 bits, as this does. Of those, the walk enters only the instances
 `enters(instance_descriptor)` accepts.
 
-The state lives in registers for the whole walk, so it must stay small: four
-recorded hits carried through it made a shadow ray three times slower on an RTX
-4000 Ada, with nothing ever recorded.
+For a procedural leaf, call `visit_box(state, ray, entry, exit, primitive, t_max)`
+with its clipped ray interval and 0-based index in the procedural boxes. The
+visitor returns the updated state, ray limit, and stop flag. With no visitor,
+procedural leaves are skipped.
 
-Algorithm (HLSL TraceRays):
-1. Traverse TLAS to find candidate instances
-2. Transform ray to local space
-3. Traverse BLAS for geometry intersection
-4. Report each hit in the ray's own parameter
+The walk follows HLSL `TraceRays`: the top level finds the instances on the ray,
+the ray is moved into each one's space, and its BLAS is walked there.
+
+# Examples
+
+The number of triangles on the ray:
+
+```julia
+count_hits(tlas, ray) =
+    Raycore.traverse(0, tlas, ray, 0xff) do n, t, u, v, instance, primitive, custom
+        (n + 1, ray.t_max, false)
+    end
+```
+
+Their distances, written to `distances` in the walk's order:
+
+```julia
+hit_distances!(distances, tlas, ray) =
+    Raycore.traverse(0, tlas, ray, 0xff) do n, t, u, v, instance, primitive, custom
+        n < length(distances) && (distances[n + 1] = t)
+        (n + 1, ray.t_max, false)
+    end
+```
 """
 @inline function traverse(visit::F, state, tlas::StaticTLAS, ray::AbstractRay, mask::Integer,
                           enters::E = everything, visit_box::B = nothing) where {F, E, B}
