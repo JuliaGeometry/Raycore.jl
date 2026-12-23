@@ -21,7 +21,7 @@
 # - No CPU→GPU copy needed for BLAS data during sync!
 
 using StaticArrays
-using LinearAlgebra: I
+using LinearAlgebra: I, det
 import KernelAbstractions as KA
 import AcceleratedKernels as AK
 
@@ -145,6 +145,14 @@ struct InstanceRecord
 end
 
 InstanceRecord(transform::Mat4f, id, mask) = InstanceRecord(mat4_to_mat3x4(transform), id, mask)
+
+# The instance `r` describes. No ray sees one whose transform has no inverse (scale zero,
+# or flat): there is no object space to trace in, and its inverse is Inf and NaN.
+@inline function InstanceDescriptor(blas_index, r::InstanceRecord, flags)
+    invertible = abs(det(r.transform[SOneTo(3), SOneTo(3)])) >= floatmin(Float32)
+    return InstanceDescriptor(blas_index, r.id, r.transform, mat3x4_inverse(r.transform), flags,
+                              ifelse(invertible, r.mask, UInt32(0)))
+end
 
 """
     BLAS{NodeArray, TriArray}
@@ -688,20 +696,19 @@ function build_and_append_blas!(tlas::TLAS, mesh::GeometryBasics.Mesh)
     return UInt32(length(tlas.blas_array))
 end
 
-"""Internal: append the given instance descriptors to `tlas.instances`, register
-a handle for the appended range, give it the records of the same instances
+"""Internal: append the instances of geometry `blas_idx` that `records` describe to
+`tlas.instances`, register a handle for the appended range, give it the records
 ([`instance_buffer`](@ref)), and return it."""
-function append_instances_with_handle!(tlas::TLAS, cpu_descriptors::AbstractVector{InstanceDescriptor})
+function append_instances_with_handle!(tlas::TLAS, blas_idx, records::Vector{InstanceRecord}, opaque::Bool)
     start_idx = length(tlas.instances) + 1
-    backend_descriptors = Adapt.adapt(tlas.backend, collect(cpu_descriptors))
-    append!(tlas.instances, backend_descriptors)
+    descriptors = [InstanceDescriptor(blas_idx, r, opacityflags(opaque)) for r in records]
+    append!(tlas.instances, Adapt.adapt(tlas.backend, descriptors))
     end_idx = length(tlas.instances)
 
     handle = TLASHandle(tlas.next_handle_id)
     tlas.next_handle_id += UInt32(1)
     tlas.handle_to_range[handle] = start_idx:end_idx
-    tlas.records[handle] = Adapt.adapt(tlas.backend,
-        [InstanceRecord(d.transform, d.instance_id, d.mask) for d in cpu_descriptors])
+    tlas.records[handle] = Adapt.adapt(tlas.backend, records)
     tlas.dirty = true
     return handle
 end
@@ -730,10 +737,8 @@ Returns a stable handle for later reference.
 function Base.push!(tlas::TLAS, mesh::GeometryBasics.Mesh, transform::Mat4f=Mat4f(I);
                     instance_id::UInt32=UInt32(0), instance_mask::UInt8=UInt8(0xff), opaque::Bool=true)
     blas_idx = build_and_append_blas!(tlas, mesh)
-    t = mat4_to_mat3x4(transform)
-    cpu_descriptors = [InstanceDescriptor(blas_idx, instance_id, t, mat3x4_inverse(t), opacityflags(opaque),
-                                          UInt32(instance_mask))]
-    return append_instances_with_handle!(tlas, cpu_descriptors)
+    records = [InstanceRecord(transform, instance_id, instance_mask)]
+    return append_instances_with_handle!(tlas, blas_idx, records, opaque)
 end
 
 """
@@ -754,9 +759,7 @@ function Base.push!(tlas::TLAS, mesh::GeometryBasics.Mesh, transforms::AbstractV
                     instance_mask::UInt8=UInt8(0xff), opaque::Bool=true)
     records = instancerecords(transforms, instance_ids, instance_mask)
     blas_idx = build_and_append_blas!(tlas, mesh)
-    cpu_descriptors = [InstanceDescriptor(blas_idx, r.id, r.transform, mat3x4_inverse(r.transform),
-                                          opacityflags(opaque), UInt32(r.mask)) for r in records]
-    return append_instances_with_handle!(tlas, cpu_descriptors)
+    return append_instances_with_handle!(tlas, blas_idx, records, opaque)
 end
 
 """
@@ -2386,10 +2389,9 @@ function update_instance_transform!(tlas::TLAS, instance_idx::Integer, transform
         i = instance_idx - first(range) + 1
         @allowscalar begin
             r = records[i]
-            records[i] = InstanceRecord(transform, r.id, r.mask)
+            records[i] = moved = InstanceRecord(transform, r.id, r.mask)
             inst = tlas.instances[instance_idx]
-            tlas.instances[instance_idx] = InstanceDescriptor(inst.blas_index, inst.instance_id, transform,
-                                                              mat3x4_inverse(transform), inst.flags, inst.mask)
+            tlas.instances[instance_idx] = InstanceDescriptor(inst.blas_index, moved, inst.flags)
         end
         tlas.transforms_dirty = true
         return nothing
