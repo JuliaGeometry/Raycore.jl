@@ -574,6 +574,29 @@ end
     @test only(Array(tlas.instances)).mask == UInt32(0x04)
 end
 
+@testset "TLAS - no ray hits an instance whose transform has no inverse" begin
+    scaled(x, y, z) = Mat4f(x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1)
+    @testset "$name" for (name, singular) in ("scale zero" => scaled(0, 0, 0), "flat" => scaled(1, 1, 0),
+                                              "too small to invert" => scaled(1f-20, 1f-20, 1f-20))
+        # The only instance: with others, the tree can cull it before a ray gets there.
+        tlas = Raycore.TLAS(test_backend())
+        h = push!(tlas, quad(0), singular; instance_mask = 0x04)
+        ray = Ray(o = Point3f(0.25, 0.1, 1), d = Vec3f(0, 0, -1))
+        hits(trace) = traced(trace, sync!(tlas).static_tlas, ray)[1]
+        @test !hits(closest_hit) && !hits(any_hit)
+        # It is hit once its transform has an inverse, with the mask it was pushed with.
+        update_transform!(tlas, h, scaled(1, 1, 1))
+        @test hits(closest_hit) && hits(any_hit)
+        @test only(Array(tlas.instances)).mask == 0x04
+        # The same for transforms and for records a kernel writes.
+        Raycore.update_transforms!(tlas, h, [singular])
+        @test !hits(closest_hit) && !hits(any_hit)
+        copyto!(instance_buffer(tlas, h), [InstanceRecord(scaled(1, 1, 1), UInt32(0), UInt32(0x04))])
+        Raycore.refit!(tlas)
+        @test hits(closest_hit) && hits(any_hit)
+    end
+end
+
 @testset "TLAS - the hit a hardware structure returns, records a kernel writes" begin
     # What `Mantle.HWTLAS` returns, asserted here on the software structure and
     # compared with the hardware one ray by ray in Mantle's

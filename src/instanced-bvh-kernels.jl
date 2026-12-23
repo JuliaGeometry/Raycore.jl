@@ -419,17 +419,10 @@ KA.@kernel function update_instance_transforms_offset_kernel!(
         @inbounds begin
             inst_idx = first_idx + i - Int32(1)
             old_inst = instances[inst_idx]
-            transform = transforms[i]
-            instances[inst_idx] = InstanceDescriptor(
-                old_inst.blas_index,
-                old_inst.instance_id,
-                transform,
-                mat3x4_inverse(transform),
-                old_inst.flags,
-                old_inst.mask
-            )
             old_record = records[i]
-            records[i] = InstanceRecord(transform, old_record.id, old_record.mask)
+            record = InstanceRecord(transforms[i], old_record.id, old_record.mask)
+            instances[inst_idx] = InstanceDescriptor(old_inst.blas_index, record, old_inst.flags)
+            records[i] = record
         end
     end
 end
@@ -450,15 +443,7 @@ KA.@kernel function apply_instance_records_kernel!(
         @inbounds begin
             inst_idx = first_idx + i - Int32(1)
             old_inst = instances[inst_idx]
-            r = records[i]
-            instances[inst_idx] = InstanceDescriptor(
-                old_inst.blas_index,
-                r.id,
-                r.transform,
-                mat3x4_inverse(r.transform),
-                old_inst.flags,
-                r.mask
-            )
+            instances[inst_idx] = InstanceDescriptor(old_inst.blas_index, records[i], old_inst.flags)
         end
     end
 end
